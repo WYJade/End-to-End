@@ -1,0 +1,62 @@
+{
+  "manifest_version": 2,
+  "name": "UNIS-PASSGUARD-PROD",
+  "version": "2.0.6",
+  "icons": {
+    "16": "assets/icons/favicon-16.png",
+    "32": "assets/icons/favicon-32.png",
+    "48": "assets/icons/favicon-48.png",
+    "128": "assets/icons/favicon-128.png"
+  },
+  "description": "UNIS-PASSGUARD",
+  "homepage_url": "https://www.unisco.com/",
+  "short_name": "UNIS-PASSGUARD",
+  "permissions": [
+    "activeTab",
+    "tabs",
+    "unlimitedStorage",
+    "storage",
+    "background",
+    "clipboardWrite",
+    "downloads",
+    "*://*/*",
+    "alarms",
+    "cookies"
+  ],
+  "content_security_policy": "script-src 'self'; object-src 'none';",
+  "author": "tedlin",
+  "minimum_chrome_version": "49",
+  "browser_action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "assets/icons/favicon-16.png",
+      "32": "assets/icons/favicon-32.png",
+      "48": "assets/icons/favicon-48.png",
+      "128": "assets/icons/favicon-128.png"
+    },
+    "default_title": "UNIS PASSGUARD",
+    "chrome_style": false
+  },
+  "options_page": "options.html",
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true,
+    "chrome_style": false
+  },
+  "background": {
+    "scripts": [
+      "js/background.bundle.js"
+    ],
+    "persistent": false
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "js/contentScript.bundle.js"
+      ]
+    }
+  ]
+}

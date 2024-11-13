@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Options</title>
+<link href="css/options.css?50725aa3f23fa0452eba" rel="stylesheet"></head>
+
+<body>
+  <div id="app"></div>
+<script defer src="js/options.bundle.js?50725aa3f23fa0452eba"></script></body>
+<script type="text/javascript" defer>
+  document.addEventListener(
+    'keydown',
+    function (event) {
+      if (
+        (event.ctrlKey === true || event.metaKey === true) &&
+        (event.which === 61 ||
+          event.which === 107 ||
+          event.which === 173 ||
+          event.which === 109 ||
+          event.which === 187 ||
+          event.which === 189)
+      ) {
+        event.preventDefault()
+      }
+    },
+    false
+  )
+
+  document.addEventListener(
+    'DOMMouseScroll',
+    function (event) {
+      if (event.ctrlKey === true || event.metaKey) {
+        event.preventDefault()
+      }
+    },
+    { passive: false }
+  )
+
+  document.addEventListener(
+    'mousewheel',
+    function (event) {
+      if (event.ctrlKey === true || event.metaKey) {
+        event.preventDefault()
+      }
+    },
+    { passive: false }
+  )
+</script>
+
+</html>
