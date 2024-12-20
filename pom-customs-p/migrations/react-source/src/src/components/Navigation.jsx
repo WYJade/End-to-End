@@ -95,7 +95,7 @@ const Navigation = () => {
       { title: 'Ports' },
       { title: 'Financial expenses' }
     ],
-    'Bill': [
+    'Accounting': [
       { title: 'Bills receivable' },
       { title: 'Invoice' }
     ],
