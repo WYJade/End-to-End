@@ -21,7 +21,7 @@
 							<option value="Order Management">Order Management</option>
 							<option value="Shipment">Shipment</option>
 							<option value="Customs house">Customs house</option>
-							<option value="Bill">Bill</option>
+							<option value="Accounting">Accounting</option>
 							<option value="Project">Project</option>
 							<option value="Admin">Admin</option>
 						</select>
@@ -307,7 +307,7 @@ const menuData = reactive({
 		{ title: 'Ports' },
 		{ title: 'Financial expenses' }
 	],
-	'Bill': [
+	'Accounting': [
 		{ title: 'Bills receivable' },
 		{ title: 'Invoice' }
 	],
