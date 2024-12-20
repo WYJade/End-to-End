@@ -90,17 +90,6 @@ export const uiDesignRouters: RouteRecordRaw[] = [
 					},
 				],
 			},
-			{
-				path: '/ui-design/customs/ocean-ams/create',
-				name: 'Create Ocean AMS',
-				component: async () => await import('@/views/ui-design/customs/ocean-ams/create.vue'),
-				meta: {
-							title: 'Create Ocean AMS',
-							titleKey: 'menus.CreateOceanAMS',
-							hidden: true,
-							needCheckIsAdmin: false,
-						},
-					},
 					{
 						path: '/ui-design/customs/isf-filing',
 						name: 'ISF Filing',
