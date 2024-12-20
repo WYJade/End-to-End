@@ -372,6 +372,130 @@
         </div>
       </div>
 
+      <!-- Miscellaneous Information -->
+      <div class="bg-[#23262F] p-6 rounded-lg">
+        <div class="text-xs not-italic font-medium leading-4 text-gray-300 mb-4">MISCELLANEOUS INFORMATION</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="flex flex-col items-start gap-1">
+            <label class="block text-sm font-normal text-white mb-1">Estimated Arrival Date<span class="text-red-500">*</span></label>
+            <input
+              type="date"
+              v-model="form.estimatedArrivalDate"
+              required
+              class="w-full border placeholder-[#88898B] bg-[#333847] text-sm rounded-lg focus:ring-[#9B51F5] focus:border-[#9B51F5] block p-2.5 h-10 text-white border-0"
+            />
+          </div>
+
+          <div class="flex flex-col items-start gap-1">
+            <label class="block text-sm font-normal text-white mb-1">Manifest Quantity<span class="text-red-500">*</span></label>
+            <input
+              v-model="form.manifestQuantity"
+              required
+              class="w-full border placeholder-[#88898B] bg-[#333847] text-sm rounded-lg focus:ring-[#9B51F5] focus:border-[#9B51F5] block p-2.5 h-10 text-white border-0"
+            />
+          </div>
+
+          <div class="flex flex-col items-start gap-1">
+            <label class="block text-sm font-normal text-white mb-1">Manifest Unit Code<span class="text-red-500">*</span></label>
+            <select
+              v-model="form.manifestUnitCode"
+              required
+              class="w-full border placeholder-[#88898B] bg-[#333847] text-sm rounded-lg focus:ring-[#9B51F5] focus:border-[#9B51F5] block p-2.5 h-10 text-white border-0"
+            >
+              <option value="">Select Unit Code</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col items-start gap-1">
+            <label class="block text-sm font-normal text-white mb-1">Payment Method</label>
+            <input
+              v-model="form.paymentMethod"
+              class="w-full border placeholder-[#88898B] bg-[#333847] text-sm rounded-lg focus:ring-[#9B51F5] focus:border-[#9B51F5] block p-2.5 h-10 text-white border-0"
+            />
+          </div>
+
+          <div class="flex flex-col items-start gap-1">
+            <label class="block text-sm font-normal text-white mb-1">In-Bond Carrier Code</label>
+            <input
+              v-model="form.inboundCarrierCode"
+              class="w-full border placeholder-[#88898B] bg-[#333847] text-sm rounded-lg focus:ring-[#9B51F5] focus:border-[#9B51F5] block p-2.5 h-10 text-white border-0"
+            />
+          </div>
+
+          <div class="flex flex-col items-start gap-1">
+            <label class="block text-sm font-normal text-white mb-1">In-Bond Entry Type</label>
+            <input
+              v-model="form.inboundEntryType"
+              class="w-full border placeholder-[#88898B] bg-[#333847] text-sm rounded-lg focus:ring-[#9B51F5] focus:border-[#9B51F5] block p-2.5 h-10 text-white border-0"
+            />
+          </div>
+
+          <div class="flex flex-col items-start gap-1">
+            <label class="block text-sm font-normal text-white mb-1">In-Bond Number</label>
+            <input
+              v-model="form.inboundNumber"
+              class="w-full border placeholder-[#88898B] bg-[#333847] text-sm rounded-lg focus:ring-[#9B51F5] focus:border-[#9B51F5] block p-2.5 h-10 text-white border-0"
+            />
+          </div>
+
+          <div class="flex flex-col items-start gap-1">
+            <label class="block text-sm font-normal text-white mb-1">In-Bond Transport Mode Code</label>
+            <input
+              v-model="form.inboundTransportModeCode"
+              class="w-full border placeholder-[#88898B] bg-[#333847] text-sm rounded-lg focus:ring-[#9B51F5] focus:border-[#9B51F5] block p-2.5 h-10 text-white border-0"
+            />
+          </div>
+
+          <div class="flex flex-col items-start gap-1">
+            <label class="block text-sm font-normal text-white mb-1">In-Bond Vessel Name</label>
+            <input
+              v-model="form.inboundVesselName"
+              class="w-full border placeholder-[#88898B] bg-[#333847] text-sm rounded-lg focus:ring-[#9B51F5] focus:border-[#9B51F5] block p-2.5 h-10 text-white border-0"
+            />
+          </div>
+
+          <div class="flex flex-col items-start gap-1">
+            <label class="block text-sm font-normal text-white mb-1">Paperless In-Bond Number</label>
+            <input
+              v-model="form.paperlessInboundNumber"
+              class="w-full border placeholder-[#88898B] bg-[#333847] text-sm rounded-lg focus:ring-[#9B51F5] focus:border-[#9B51F5] block p-2.5 h-10 text-white border-0"
+            />
+          </div>
+
+          <div class="flex flex-col items-start gap-1">
+            <label class="block text-sm font-normal text-white mb-1">Bonded Carrier Identifier</label>
+            <input
+              v-model="form.bondedCarrierIdentifier"
+              class="w-full border placeholder-[#88898B] bg-[#333847] text-sm rounded-lg focus:ring-[#9B51F5] focus:border-[#9B51F5] block p-2.5 h-10 text-white border-0"
+            />
+          </div>
+
+          <div class="flex flex-col items-start gap-1">
+            <label class="block text-sm font-normal text-white mb-1">Second Notify Party 1</label>
+            <input
+              v-model="form.secondNotifyParty1"
+              class="w-full border placeholder-[#88898B] bg-[#333847] text-sm rounded-lg focus:ring-[#9B51F5] focus:border-[#9B51F5] block p-2.5 h-10 text-white border-0"
+            />
+          </div>
+
+          <div class="flex flex-col items-start gap-1">
+            <label class="block text-sm font-normal text-white mb-1">Second Notify Party 2</label>
+            <input
+              v-model="form.secondNotifyParty2"
+              class="w-full border placeholder-[#88898B] bg-[#333847] text-sm rounded-lg focus:ring-[#9B51F5] focus:border-[#9B51F5] block p-2.5 h-10 text-white border-0"
+            />
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" v-model="form.isBTAFDA" class="sr-only peer">
+              <div class="w-11 h-6 bg-[#333847] peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-purple-800 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+              <span class="ml-3 text-sm font-medium text-white">Is BTA FDA?</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
       <!-- Action Buttons -->
       <div class="flex justify-end space-x-4">
         <button 
@@ -602,7 +726,21 @@ const form = ref<FormState>({
   vesselArrivalName: '',
   brokerCarrierIdentifier: '',
   secondNotifyParty1: '',
-  secondNotifyParty2: ''
+  secondNotifyParty2: '',
+  estimatedArrivalDate: '',
+  manifestQuantity: '',
+  manifestUnitCode: '',
+  paymentMethod: '',
+  inboundCarrierCode: '',
+  inboundEntryType: '',
+  inboundNumber: '',
+  inboundTransportModeCode: '',
+  inboundVesselName: '',
+  paperlessInboundNumber: '',
+  bondedCarrierIdentifier: '',
+  secondNotifyParty1: '',
+  secondNotifyParty2: '',
+  isBTAFDA: false
 });
 
 const containers = ref([{
