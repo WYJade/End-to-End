@@ -160,4 +160,50 @@ export const uiDesignRouters: RouteRecordRaw[] = [
 			},
 		],
 	},
+	{
+		path: '/ui-design/accounting',
+		name: 'Accounting',
+		meta: {
+			title: 'Accounting',
+			titleKey: 'menus.Accounting',
+			hidden: false,
+			needCheckIsAdmin: false,
+			icon: '<span class="material-icons-outlined">account_balance</span>',
+		},
+		children: [
+			{
+				path: '/ui-design/accounting/account-receivable-list',
+				name: 'Account Receivable List',
+				component: async () => await import('@/views/ui-design/accounting/account-receivable-list.vue'),
+				meta: {
+					title: 'Account Receivable List',
+					titleKey: 'menus.AccountReceivableList',
+					hidden: false,
+					needCheckIsAdmin: false,
+				},
+			},
+			{
+				path: '/ui-design/accounting/account-receivable',
+				name: 'Account Receivable',
+				component: async () => await import('@/views/ui-design/accounting/account-receivable.vue'),
+				meta: {
+					title: 'Account Receivable',
+					titleKey: 'menus.AccountReceivable',
+					hidden: false,
+					needCheckIsAdmin: false,
+				},
+			},
+			{
+				path: '/ui-design/accounting/account-payable',
+				name: 'Account Payable',
+				component: async () => await import('@/views/ui-design/accounting/account-payable.vue'),
+				meta: {
+					title: 'Account Payable',
+					titleKey: 'menus.AccountPayable',
+					hidden: false,
+					needCheckIsAdmin: false,
+				},
+			},
+		],
+	},
 ];
