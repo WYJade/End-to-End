@@ -11,6 +11,33 @@
       </button>
     </div>
 
+    <!-- Status Tabs - Moved outside search area -->
+    <div class="flex gap-0.5 mb-6">
+      <div
+        v-for="tab in tabs"
+        :key="tab.key"
+        @click="activeTab = tab.key"
+        class="px-4 py-2 rounded-lg cursor-pointer flex items-center gap-2 transition-all duration-300"
+        :class="[
+          activeTab === tab.key 
+            ? 'bg-[#9B51F5] text-white' 
+            : 'text-[#88898B] hover:text-white'
+        ]"
+      >
+        <span>{{ tab.label }}</span>
+        <span 
+          class="px-2 py-0.5 rounded-full text-xs"
+          :class="[
+            activeTab === tab.key 
+              ? 'bg-white/20' 
+              : 'bg-[#333847]'
+          ]"
+        >
+          {{ tab.count }}
+        </span>
+      </div>
+    </div>
+
     <!-- Search Area -->
     <div class="bg-[#23262F] p-6 rounded-lg mb-6">
       <div class="text-xs not-italic font-medium leading-4 text-gray-300 mb-4">SEARCH BY</div>
@@ -79,39 +106,12 @@
           </button>
         </div>
       </div>
-
-      <!-- Tabs moved under search -->
-      <div class="flex gap-0.5 mt-6">
-        <div
-          v-for="tab in tabs"
-          :key="tab.key"
-          @click="activeTab = tab.key"
-          class="px-4 py-2 rounded-lg cursor-pointer flex items-center gap-2 transition-all duration-300"
-          :class="[
-            activeTab === tab.key 
-              ? 'bg-[#9B51F5] text-white' 
-              : 'text-[#88898B] hover:text-white'
-          ]"
-        >
-          <span>{{ tab.label }}</span>
-          <span 
-            class="px-2 py-0.5 rounded-full text-xs"
-            :class="[
-              activeTab === tab.key 
-                ? 'bg-white/20' 
-                : 'bg-[#333847]'
-            ]"
-          >
-            {{ tab.count }}
-          </span>
-        </div>
-      </div>
     </div>
 
     <!-- Bills List -->
     <div class="bg-[#23262F] p-6 rounded-lg">
       <!-- Table Header -->
-      <div class="grid grid-cols-[40px_repeat(8,_1fr)] gap-4 pb-3 border-b border-[#333847] text-[#88898B] text-sm font-medium">
+      <div class="grid grid-cols-[40px_repeat(8,_1fr)] gap-4 pb-3 border-b border-[#333847] text-[#88898B] text-xs font-medium">
         <div class="flex items-center justify-center">
           <input 
             type="checkbox"
@@ -130,11 +130,10 @@
         <div>DATE ISSUED</div>
       </div>
 
-      <!-- Table Content -->
-      <div v-for="(bill, index) in filteredBills" 
+      <!-- Table Content - Removed alternating colors -->
+      <div v-for="bill in filteredBills" 
         :key="bill.billNo"
-        class="grid grid-cols-[40px_repeat(8,_1fr)] gap-4 py-3 border-b border-[#333847] text-white"
-        :class="{ 'bg-[#1B1C23]': index % 2 === 0 }"
+        class="grid grid-cols-[40px_repeat(8,_1fr)] gap-4 py-3 border-b border-[#333847] text-white hover:bg-[#333847] transition-colors duration-200"
       >
         <div class="flex items-center justify-center">
           <input 
