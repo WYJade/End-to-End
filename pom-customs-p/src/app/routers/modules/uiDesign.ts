@@ -88,6 +88,28 @@ export const uiDesignRouters: RouteRecordRaw[] = [
 							needCheckIsAdmin: false,
 						},
 					},
+					{
+						path: '/ui-design/customs/react-migration/create-7512-rm',
+						name: 'Create 7512 RM',
+						component: async () => await import('@/views/ui-design/customs/react-migration/create-7512-rm.vue'),
+						meta: {
+							title: 'Create 7512 RM',
+							titleKey: 'menus.Create7512RM',
+							hidden: false,
+							needCheckIsAdmin: false,
+						},
+					},
+					{
+						path: '/ui-design/customs/react-migration/create-3461-rm',
+						name: 'Create 3461 RM',
+						component: async () => await import('@/views/ui-design/customs/react-migration/create-3461-rm.vue'),
+						meta: {
+							title: 'Create 3461 RM',
+							titleKey: 'menus.Create3461RM',
+							hidden: false,
+							needCheckIsAdmin: false,
+						},
+					},
 				],
 			},
 					{
