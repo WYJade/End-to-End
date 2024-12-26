@@ -194,72 +194,36 @@
       <div class="bg-[#23262F] p-6 rounded-lg">
         <div class="text-xs not-italic font-medium leading-4 text-gray-300 mb-4">TRANSPORTATION INFORMATION</div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="flex flex-col items-start gap-2">
-            <label class="block text-sm font-normal text-white">Mode of Transportation</label>
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-              <label class="flex items-center">
-                <input
-                  type="checkbox"
-                  v-model="form.transportMode"
-                  value="1"
-                  class="w-4 h-4 text-[#9B51F5] bg-[#333847] border-0 rounded focus:ring-[#9B51F5]"
-                />
-                <span class="ml-2 text-sm text-white">1 - Vessel</span>
-              </label>
-              <label class="flex items-center">
-                <input
-                  type="checkbox"
-                  v-model="form.transportMode"
-                  value="2"
-                  class="w-4 h-4 text-[#9B51F5] bg-[#333847] border-0 rounded focus:ring-[#9B51F5]"
-                />
-                <span class="ml-2 text-sm text-white">2 - Rail</span>
-              </label>
-              <label class="flex items-center">
-                <input
-                  type="checkbox"
-                  v-model="form.transportMode"
-                  value="3"
-                  class="w-4 h-4 text-[#9B51F5] bg-[#333847] border-0 rounded focus:ring-[#9B51F5]"
-                />
-                <span class="ml-2 text-sm text-white">3 - Truck</span>
-              </label>
-              <label class="flex items-center">
-                <input
-                  type="checkbox"
-                  v-model="form.transportMode"
-                  value="4"
-                  class="w-4 h-4 text-[#9B51F5] bg-[#333847] border-0 rounded focus:ring-[#9B51F5]"
-                />
-                <span class="ml-2 text-sm text-white">4 - Air</span>
-              </label>
-              <label class="flex items-center">
-                <input
-                  type="checkbox"
-                  v-model="form.transportMode"
-                  value="5"
-                  class="w-4 h-4 text-[#9B51F5] bg-[#333847] border-0 rounded focus:ring-[#9B51F5]"
-                />
-                <span class="ml-2 text-sm text-white">5 - Mail</span>
-              </label>
-              <label class="flex items-center">
-                <input
-                  type="checkbox"
-                  v-model="form.transportMode"
-                  value="6"
-                  class="w-4 h-4 text-[#9B51F5] bg-[#333847] border-0 rounded focus:ring-[#9B51F5]"
-                />
-                <span class="ml-2 text-sm text-white">6 - Passenger</span>
-              </label>
-              <label class="flex items-center">
-                <input
-                  type="checkbox"
-                  v-model="form.transportMode"
-                  value="7"
-                  class="w-4 h-4 text-[#9B51F5] bg-[#333847] border-0 rounded focus:ring-[#9B51F5]"
-                />
-                <span class="ml-2 text-sm text-white">7 - Fixed Transport</span>
-              </label>
+          <div class="flex flex-col items-start gap-1">
+            <label class="block text-sm font-normal text-white mb-1">Mode of Transportation</label>
+            <div class="relative w-full">
+              <div 
+                @click="showTransportOptions = !showTransportOptions"
+                class="w-full border placeholder-[#88898B] bg-[#333847] text-sm rounded-lg focus:ring-[#9B51F5] focus:border-[#9B51F5] p-2.5 h-10 text-white border-0 flex justify-between items-center cursor-pointer"
+              >
+                <span class="truncate">
+                  {{ form.transportMode.length ? form.transportMode.map(m => `${m}`).join(', ') : 'Select modes' }}
+                </span>
+                <span>▼</span>
+              </div>
+              
+              <div v-if="showTransportOptions" class="absolute z-10 w-full mt-1 bg-[#333847] border border-[#4A4B4E] rounded-lg shadow-lg">
+                <div class="p-2 space-y-1">
+                  <label 
+                    v-for="mode in transportModes" 
+                    :key="mode.value"
+                    class="flex items-center p-2 hover:bg-[#4A4B4E] rounded cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      v-model="form.transportMode"
+                      :value="mode.value"
+                      class="w-4 h-4 text-[#9B51F5] bg-[#333847] border-0 rounded focus:ring-[#9B51F5]"
+                    />
+                    <span class="ml-2 text-sm text-white">{{ mode.label }}</span>
+                  </label>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -355,7 +319,7 @@
         <div class="text-xs not-italic font-medium leading-4 text-gray-300 mb-4">HEADER REFERENCE INFORMATION</div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="flex flex-col items-start gap-1">
-            <label class="block text-sm font-normal text-white mb-1">17. Reference Number</label>
+            <label class="block text-sm font-normal text-white mb-1">Reference Number</label>
             <input
               v-model="form.referenceNumber"
               placeholder="Enter Reference Number"
@@ -364,7 +328,7 @@
           </div>
 
           <div class="flex flex-col items-start gap-1">
-            <label class="block text-sm font-normal text-white mb-1">18. Self-Filing Certification</label>
+            <label class="block text-sm font-normal text-white mb-1">Self-Filing Certification</label>
             <div class="flex gap-4">
               <label class="flex items-center">
                 <input
@@ -409,7 +373,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
@@ -437,6 +401,28 @@ const form = ref({
   portOfEntry: '',
   referenceNumber: '',
   selfFilingCert: ''
+});
+
+const showTransportOptions = ref(false);
+
+const transportModes = [
+  { value: '1', label: '1 - Vessel' },
+  { value: '2', label: '2 - Rail' },
+  { value: '3', label: '3 - Truck' },
+  { value: '4', label: '4 - Air' },
+  { value: '5', label: '5 - Mail' },
+  { value: '6', label: '6 - Passenger' },
+  { value: '7', label: '7 - Fixed Transport' }
+];
+
+// Close dropdown when clicking outside
+onMounted(() => {
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    if (!target.closest('.relative')) {
+      showTransportOptions.value = false;
+    }
+  });
 });
 
 const addLineItem = () => {

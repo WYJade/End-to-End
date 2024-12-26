@@ -19,11 +19,24 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div v-for="field in initialFields" :key="field.label" class="flex flex-col items-start gap-1">
             <label class="block text-sm font-normal text-white mb-1">{{ field.label }}</label>
-            <input 
-              v-model="form[field.key]"
-              type="text"
-              class="w-full border placeholder-[#88898B] bg-[#333847] text-sm rounded-lg focus:ring-[#9B51F5] focus:border-[#9B51F5] block p-2.5 h-10 text-white border-0"
-            />
+            <template v-if="field.type === 'select'">
+              <select
+                v-model="form[field.key]"
+                class="w-full border placeholder-[#88898B] bg-[#333847] text-sm rounded-lg focus:ring-[#9B51F5] focus:border-[#9B51F5] block p-2.5 h-10 text-white border-0"
+              >
+                <option value="">Select {{ field.label }}</option>
+                <option v-for="option in field.options" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </option>
+              </select>
+            </template>
+            <template v-else>
+              <input 
+                v-model="form[field.key]"
+                type="text"
+                class="w-full border placeholder-[#88898B] bg-[#333847] text-sm rounded-lg focus:ring-[#9B51F5] focus:border-[#9B51F5] block p-2.5 h-10 text-white border-0"
+              />
+            </template>
           </div>
         </div>
       </div>
@@ -125,13 +138,49 @@ const form = ref({
 const initialFields = [
   { label: 'Importer Organization ID', key: 'importerOrgId' },
   { label: 'Broker Organization ID', key: 'brokerOrgId' },
-  { label: 'Entry Type', key: 'entryType' },
-  { label: 'Shipment Type', key: 'shipmentType' },
+  { 
+    label: 'Entry Type', 
+    key: 'entryType',
+    type: 'select',
+    options: [
+      { value: '1', label: '1 - Initial' },
+      { value: '2', label: '2 - Amendment' }
+    ]
+  },
+  { 
+    label: 'Shipment Type', 
+    key: 'shipmentType',
+    type: 'select',
+    options: [
+      { value: '01', label: '01 - Standard' },
+      { value: '02', label: '02 - Immediate Export' }
+    ]
+  },
   { label: 'File No.', key: 'fileNo' },
   { label: 'Customs Response No.', key: 'customsResponseNo' },
-  { label: 'Status', key: 'status' },
+  { 
+    label: 'Status', 
+    key: 'status',
+    type: 'select',
+    options: [
+      { value: 'A', label: 'A - Add' },
+      { value: 'D', label: 'D - Delete' },
+      { value: 'R', label: 'R - Replace' }
+    ]
+  },
   { label: 'Consignee Organization ID', key: 'consigneeOrgId' },
-  { label: 'Mode of Transport', key: 'modeOfTransport' }
+  { 
+    label: 'Mode of Transport', 
+    key: 'modeOfTransport',
+    type: 'select',
+    options: [
+      { value: '10', label: '10 - Vessel Non-Container' },
+      { value: '11', label: '11 - Vessel Container' },
+      { value: '20', label: '20 - Rail' },
+      { value: '30', label: '30 - Truck' },
+      { value: '40', label: '40 - Air' }
+    ]
+  }
 ];
 
 const shipmentFields = [
