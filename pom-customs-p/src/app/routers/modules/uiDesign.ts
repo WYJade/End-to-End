@@ -110,6 +110,17 @@ export const uiDesignRouters: RouteRecordRaw[] = [
 							needCheckIsAdmin: false,
 						},
 					},
+					{
+						path: '/ui-design/customs/react-migration/7512-rm',
+						name: '7512 RM',
+						component: async () => await import('@/views/ui-design/customs/react-migration/7512-rm.vue'),
+						meta: {
+							title: '7512 RM',
+							titleKey: 'menus.7512RM',
+							hidden: false,
+							needCheckIsAdmin: false,
+						},
+					},
 				],
 			},
 					{
