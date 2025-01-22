@@ -13,7 +13,7 @@
 		"./desgin-system.css": "./dist/desgin-system.css"
 	},
 	"scripts": {
-		"start": "npm run dev",
+		"start": "node start.js",
 		"dev": "vite --mode dev",
 		"build:stage": "vite build --mode stage",
 		"build:prod": "vite build --mode prod",
@@ -50,6 +50,7 @@
 		"chartjs-plugin-datalabels": "^2.2.0",
 		"dayjs": "^1.11.10",
 		"element-plus": "^2.4.4",
+		"get-port": "^7.1.0",
 		"hammerjs": "^2.0.8",
 		"lodash-es": "^4.17.21",
 		"material-icons": "^1.13.12",
@@ -87,7 +88,7 @@
 		"eslint-config-prettier": "^9.1.0",
 		"eslint-plugin-prettier": "^5.1.3",
 		"eslint-plugin-vue": "^9.26.0",
-		"husky": "^8.0.3",
+		"husky": "^9.1.7",
 		"jsdom": "^24.1.0",
 		"lint-staged": "^15.2.7",
 		"postcss": "^8.4.39",

@@ -409,4 +409,16 @@ declare global {
   // @ts-ignore
   export type { Component, ComponentPublicInstance, ComputedRef, DirectiveBinding, ExtractDefaultPropTypes, ExtractPropTypes, ExtractPublicPropTypes, InjectionKey, PropType, Ref, MaybeRef, MaybeRefOrGetter, VNode, WritableComputedRef } from 'vue'
   import('vue')
+  // @ts-ignore
+  export type { Api } from '../src/app/apis/base/api'
+  import('../src/app/apis/base/api')
+  // @ts-ignore
+  export type { BaseApi } from '../src/app/apis/base/BaseApi'
+  import('../src/app/apis/base/BaseApi')
+  // @ts-ignore
+  export type { Rx4axios } from '../src/app/apis/base/rx4axios'
+  import('../src/app/apis/base/rx4axios')
+  // @ts-ignore
+  export type { SessionService } from '../src/app/services/session.service'
+  import('../src/app/services/session.service')
 }
