@@ -1,0 +1,574 @@
+import React, { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
+import { Package, Ship, Warehouse, AlertTriangle, TrendingUp, ArrowRight, ShoppingCart, Truck, DollarSign, CheckCircle2, ArrowRightCircle, FileCheck, MapPin, RefreshCw, ArrowLeftCircle } from 'lucide-react'
+import { mockDashboardStats, mockPOs, mockShipments, mockMarketplaceStock } from '@/data/mockData'
+import { mockReplenishmentItems, getCriticalReplenishment, getCriticalExceptions, mockCustomsData, mockDrayageData, mockInventorySyncData, mockSalesOrders } from '@/data/mockDataExtended'
+import { StatusBadge } from '@/components/StatusBadge'
+import { ReplenishmentSignal } from '@/components/ReplenishmentSignal'
+import { ShipmentMap } from '@/components/ShipmentMap'
+import { MapAnalysisTools } from '@/components/MapAnalysisTools'
+import { LocationView } from '@/components/LocationView'
+import { MilestonesView } from '@/components/MilestonesView'
+import { POPanelSummary } from '@/components/POPanelSummary'
+import { ExceptionPanelSummary } from '@/components/ExceptionPanelSummary'
+import { SalesOrderPanelSummary } from '@/components/SalesOrderPanelSummary'
+import { LTLFTLPanelSummary } from '@/components/LTLFTLPanelSummary'
+import { LastMilePanelSummary } from '@/components/LastMilePanelSummary'
+
+type ViewType = 'map' | 'location' | 'milestones'
+
+export function Dashboard() {
+  const [currentView, setCurrentView] = useState<ViewType>('map')
+  const [showCostView, setShowCostView] = useState(false) // 成本视图状态
+  const [showExceptionView, setShowExceptionView] = useState(false) // 异常视图状态（旧版，用于Exceptions按钮）
+  const [showPOView, setShowPOView] = useState(false) // PO汇总视图状态
+  const [showExceptionSummaryView, setShowExceptionSummaryView] = useState(false) // Exception汇总视图状态
+  const [showSalesOrderView, setShowSalesOrderView] = useState(false) // Sales Order汇总视图状态
+  const [showLTLFTLView, setShowLTLFTLView] = useState(false) // LTL/FTL汇总视图状态
+  const [showLastMileView, setShowLastMileView] = useState(false) // Last Mile汇总视图状态
+  const [selectedPOId, setSelectedPOId] = useState<string | null>(null) // 选中的PO ID
+  const [selectedExceptionId, setSelectedExceptionId] = useState<string | null>(null) // 选中的Exception ID
+  const [selectedSalesOrderId, setSelectedSalesOrderId] = useState<string | null>(null) // 选中的Sales Order ID
+  const [selectedLTLFTLId, setSelectedLTLFTLId] = useState<string | null>(null) // 选中的LTL/FTL ID
+  const [selectedLastMileId, setSelectedLastMileId] = useState<string | null>(null) // 选中的Last Mile ID
+  const stats = mockDashboardStats
+  const recentPOs = mockPOs.slice(0, 3)
+  const activeShipments = mockShipments.filter(s => !s.timeline.every(t => t.completed)).slice(0, 3)
+  const lowStockItems = mockMarketplaceStock.filter(item => item.needsReplenishment)
+  const criticalReplenishment = getCriticalReplenishment()
+  const criticalExceptions = getCriticalExceptions()
+  
+  // Calculate tasks
+  const overdueTasks = 3
+  const dueTodayTasks = 3
+
+  // 处理Inventory Cost点击 - 在当前地图上显示成本面板
+  const handleInventoryCostClick = () => {
+    // 如果当前不在Map视图，先切换到Map视图
+    if (currentView !== 'map') {
+      setCurrentView('map')
+    }
+    // 唤醒Inventory Cost弹窗，关闭Exception弹窗
+    setShowCostView(true)
+    setShowExceptionView(false)
+  }
+
+  // 处理Exception点击 - 在当前地图上显示异常面板
+  const handleExceptionClick = () => {
+    // 如果当前不在Map视图，先切换到Map视图
+    if (currentView !== 'map') {
+      setCurrentView('map')
+    }
+    // 唤醒Exception弹窗，关闭Cost和PO弹窗
+    setShowExceptionView(true)
+    setShowCostView(false)
+    setShowPOView(false)
+  }
+
+  // 处理Purchase Order点击 - 在当前地图上显示PO汇总面板
+  const handlePOClick = () => {
+    // 如果当前不在Map视图，先切换到Map视图
+    if (currentView !== 'map') {
+      setCurrentView('map')
+    }
+    // 唤醒PO汇总弹窗，关闭Cost和Exception弹窗
+    setShowPOView(true)
+    setShowCostView(false)
+    setShowExceptionView(false)
+    setShowExceptionSummaryView(false)
+  }
+
+  // 处理Order Exception点击 - 在当前地图上显示Exception汇总面板
+  const handleOrderExceptionClick = () => {
+    // 如果当前不在Map视图，先切换到Map视图
+    if (currentView !== 'map') {
+      setCurrentView('map')
+    }
+    // 唤醒Exception汇总弹窗，关闭Cost和PO弹窗
+    setShowExceptionSummaryView(true)
+    setShowCostView(false)
+    setShowPOView(false)
+    setShowExceptionView(false)
+    setShowSalesOrderView(false)
+  }
+
+  // 处理Sales Order点击 - 在当前地图上显示Sales Order汇总面板
+  const handleSalesOrderClick = () => {
+    // 如果当前不在Map视图，先切换到Map视图
+    if (currentView !== 'map') {
+      setCurrentView('map')
+    }
+    // 唤醒Sales Order汇总弹窗，关闭其他弹窗
+    setShowSalesOrderView(true)
+    setShowCostView(false)
+    setShowPOView(false)
+    setShowExceptionView(false)
+    setShowExceptionSummaryView(false)
+    setShowLTLFTLView(false)
+    setShowLastMileView(false)
+  }
+
+  // 处理LTL/FTL点击 - 在当前地图上显示LTL/FTL汇总面板
+  const handleLTLFTLClick = () => {
+    // 如果当前不在Map视图，先切换到Map视图
+    if (currentView !== 'map') {
+      setCurrentView('map')
+    }
+    // 唤醒LTL/FTL汇总弹窗，关闭其他弹窗
+    setShowLTLFTLView(true)
+    setShowCostView(false)
+    setShowPOView(false)
+    setShowExceptionView(false)
+    setShowExceptionSummaryView(false)
+    setShowSalesOrderView(false)
+    setShowLastMileView(false)
+  }
+
+  // 处理Last Mile点击 - 在当前地图上显示Last Mile汇总面板
+  const handleLastMileClick = () => {
+    // 如果当前不在Map视图，先切换到Map视图
+    if (currentView !== 'map') {
+      setCurrentView('map')
+    }
+    // 唤醒Last Mile汇总弹窗，关闭其他弹窗
+    setShowLastMileView(true)
+    setShowCostView(false)
+    setShowPOView(false)
+    setShowExceptionView(false)
+    setShowExceptionSummaryView(false)
+    setShowSalesOrderView(false)
+    setShowLTLFTLView(false)
+  }
+
+  return (
+    <div className="h-full flex flex-col space-y-4">
+
+      {/* Quick Stats Grid - Customs & Warehouse Metrics */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 flex-shrink-0">
+        {/* Total Entry Value */}
+        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+          <CardContent className="p-4">
+            <div className="flex items-center mb-3">
+              <DollarSign className="w-5 h-5 text-green-600 mr-2" />
+              <p className="text-sm font-medium text-gray-700">Total Entry Value</p>
+            </div>
+            <h3 className="text-2xl font-bold text-gray-900">$485K</h3>
+            <div className="mt-2 pt-2 border-t border-gray-200">
+              <p className="text-xs text-green-600 flex items-center">
+                <TrendingUp className="w-3 h-3 mr-1" />
+                +12% vs last month
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Total Duties and Fees */}
+        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+          <CardContent className="p-4">
+            <div className="flex items-center mb-3">
+              <FileCheck className="w-5 h-5 text-orange-600 mr-2" />
+              <p className="text-sm font-medium text-gray-700">Total Duties & Fees</p>
+            </div>
+            <h3 className="text-2xl font-bold text-gray-900">$42.8K</h3>
+            <div className="mt-2 pt-2 border-t border-gray-200">
+              <p className="text-xs text-gray-600">
+                8.8% of entry value
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Total Entry Count */}
+        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+          <CardContent className="p-4">
+            <div className="flex items-center mb-3">
+              <Package className="w-5 h-5 text-blue-600 mr-2" />
+              <p className="text-sm font-medium text-gray-700">Total Entry Count</p>
+            </div>
+            <h3 className="text-2xl font-bold text-gray-900">{stats.totalPOs}</h3>
+            <div className="mt-2 pt-2 border-t border-gray-200">
+              <p className="text-xs text-blue-600">
+                {mockCustomsData.customsInProgress} pending clearance
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* HTS Codes */}
+        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+          <CardContent className="p-4">
+            <div className="flex items-center mb-3">
+              <FileCheck className="w-5 h-5 text-purple-600 mr-2" />
+              <p className="text-sm font-medium text-gray-700">HTS Codes</p>
+            </div>
+            <h3 className="text-2xl font-bold text-gray-900">156</h3>
+            <div className="mt-2 pt-2 border-t border-gray-200">
+              <p className="text-xs text-gray-600">
+                Across {mockMarketplaceStock.length} SKUs
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Countries of Origin */}
+        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+          <CardContent className="p-4">
+            <div className="flex items-center mb-3">
+              <MapPin className="w-5 h-5 text-cyan-600 mr-2" />
+              <p className="text-sm font-medium text-gray-700">Countries of Origin</p>
+            </div>
+            <h3 className="text-2xl font-bold text-gray-900">8</h3>
+            <div className="mt-2 pt-2 border-t border-gray-200">
+              <p className="text-xs text-gray-600">
+                CN, VN, IN, TH, ID, MY, BD, KH
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Warehouse */}
+        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+          <CardContent className="p-4">
+            <div className="flex items-center mb-3">
+              <Warehouse className="w-5 h-5 text-indigo-600 mr-2" />
+              <p className="text-sm font-medium text-gray-700">Warehouse</p>
+            </div>
+            <h3 className="text-2xl font-bold text-gray-900">{stats.pendingReceiving}</h3>
+            <div className="mt-2 pt-2 border-t border-gray-200">
+              <p className="text-xs text-green-600">
+                {stats.completedShipments} completed
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Global Shipment Map with Left Sidebar - Unified Card */}
+      <Card className="flex-1 min-h-0 flex flex-col">
+        <CardContent className="p-0 flex-1 flex gap-0 min-h-0">
+          {/* Left Sidebar - Different Perspectives - Unified Border */}
+          {/* 左侧导航栏始终显示，不因Cost或Exception视图而隐藏 */}
+          <div className="w-72 bg-white border-r border-gray-200 overflow-y-auto">
+            {/* Shipment Perspective */}
+            <div className="px-4 py-3 border-b border-gray-200">
+              <div className="flex items-center mb-2">
+                <Ship className="w-4 h-4 mr-2 text-purple-600" />
+                <h3 className="text-sm font-semibold text-gray-900">Shipments</h3>
+              </div>
+              <div className="space-y-1">
+                <button 
+                  onClick={() => setCurrentView('location')}
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${currentView === 'location' ? 'bg-blue-50 text-blue-600' : ''}`}
+                >
+                  <MapPin className="w-3.5 h-3.5 mr-2 text-blue-600 flex-shrink-0" />
+                  <span>Location</span>
+                  <span className="ml-auto text-xs text-gray-500">{stats.activeShipments}</span>
+                </button>
+                <button 
+                  onClick={() => setCurrentView('milestones')}
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${currentView === 'milestones' ? 'bg-blue-50 text-blue-600' : ''}`}
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 mr-2 text-green-600 flex-shrink-0" />
+                  <span>Milestones</span>
+                </button>
+                <button 
+                  onClick={handleExceptionClick}
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
+                    currentView === 'location' && showExceptionView ? 'bg-blue-50 text-blue-600' : ''
+                  }`}
+                >
+                  <AlertTriangle className="w-3.5 h-3.5 mr-2 text-red-600 flex-shrink-0" />
+                  <span>Exceptions</span>
+                  <span className="ml-auto text-xs text-red-600">{criticalExceptions.length}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Products Perspective */}
+            <div className="px-4 py-3 border-b border-gray-200">
+              <div className="flex items-center mb-2">
+                <Package className="w-4 h-4 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900">Products</h3>
+              </div>
+              <div className="space-y-1">
+                <button 
+                  onClick={handleInventoryCostClick}
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
+                    currentView === 'location' && showCostView ? 'bg-blue-50 text-blue-600' : ''
+                  }`}
+                >
+                  <DollarSign className="w-3.5 h-3.5 mr-2 text-green-600 flex-shrink-0" />
+                  <span>Inventory Cost</span>
+                  <span className="ml-auto text-xs text-gray-500">${(stats.totalCosts / 1000).toFixed(0)}K</span>
+                </button>
+                <Link to="/" className="flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors">
+                  <AlertTriangle className="w-3.5 h-3.5 mr-2 text-orange-600 flex-shrink-0" />
+                  <span className="text-xs">Cargo Ready Date Exception</span>
+                  <span className="ml-auto text-xs text-orange-600">2</span>
+                </Link>
+                <button 
+                  onClick={handlePOClick}
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
+                    currentView === 'map' && showPOView ? 'bg-blue-50 text-blue-600' : ''
+                  }`}
+                >
+                  <FileCheck className="w-3.5 h-3.5 mr-2 text-blue-600 flex-shrink-0" />
+                  <span>Purchase Order</span>
+                  <span className="ml-auto text-xs text-gray-500">{stats.totalPOs}</span>
+                </button>
+                <button 
+                  onClick={handleOrderExceptionClick}
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
+                    currentView === 'map' && showExceptionSummaryView ? 'bg-blue-50 text-blue-600' : ''
+                  }`}
+                >
+                  <AlertTriangle className="w-3.5 h-3.5 mr-2 text-red-600 flex-shrink-0" />
+                  <span>Order Exception</span>
+                  <span className="ml-auto text-xs text-red-600">{getCriticalExceptions().length}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Containers Perspective */}
+            <div className="px-4 py-3 border-b border-gray-200">
+              <div className="flex items-center mb-2">
+                <Truck className="w-4 h-4 mr-2 text-cyan-600" />
+                <h3 className="text-sm font-semibold text-gray-900">Containers</h3>
+              </div>
+              <div className="space-y-1">
+                <Link to="/warehouse" className="flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors">
+                  <AlertTriangle className="w-3.5 h-3.5 mr-2 text-yellow-600 flex-shrink-0" />
+                  <span>Demurrage & Detention</span>
+                  <span className="ml-auto text-xs text-yellow-600">$3.5K</span>
+                </Link>
+                <Link to="/warehouse" className="flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors">
+                  <Truck className="w-3.5 h-3.5 mr-2 text-cyan-600 flex-shrink-0" />
+                  <span>Drayage</span>
+                  <span className="ml-auto text-xs text-gray-500">{mockDrayageData.totalDrayages}</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Customs Perspective */}
+            <div className="px-4 py-3 border-b border-gray-200">
+              <div className="flex items-center mb-2">
+                <FileCheck className="w-4 h-4 mr-2 text-orange-600" />
+                <h3 className="text-sm font-semibold text-gray-900">Customs</h3>
+              </div>
+              <div className="space-y-1">
+                <Link to="/" className="flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors">
+                  <AlertTriangle className="w-3.5 h-3.5 mr-2 text-red-600 flex-shrink-0" />
+                  <span>Hold or Exam</span>
+                  <span className="ml-auto text-xs text-red-600">2</span>
+                </Link>
+                <Link to="/" className="flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors">
+                  <CheckCircle2 className="w-3.5 h-3.5 mr-2 text-green-600 flex-shrink-0" />
+                  <span>Customs Release Status</span>
+                  <span className="ml-auto text-xs text-gray-500">{mockCustomsData.customsInProgress}</span>
+                </Link>
+                <Link to="/exceptions" className="flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors">
+                  <AlertTriangle className="w-3.5 h-3.5 mr-2 text-orange-600 flex-shrink-0" />
+                  <span>Customs Exceptions</span>
+                  <span className="ml-auto text-xs text-orange-600">1</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Warehouse Perspective */}
+            <div className="px-4 py-3 border-b border-gray-200">
+              <div className="flex items-center mb-2">
+                <Warehouse className="w-4 h-4 mr-2 text-indigo-600" />
+                <h3 className="text-sm font-semibold text-gray-900">Warehouse</h3>
+              </div>
+              <div className="space-y-1">
+                <Link to="/warehouse" className="flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors">
+                  <ArrowRightCircle className="w-3.5 h-3.5 mr-2 text-blue-600 flex-shrink-0" />
+                  <span>Inbound</span>
+                  <span className="ml-auto text-xs text-gray-500">{stats.pendingReceiving}</span>
+                </Link>
+                <Link to="/warehouse" className="flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors">
+                  <ArrowRightCircle className="w-3.5 h-3.5 mr-2 text-orange-600 flex-shrink-0 transform rotate-180" />
+                  <span>Outbound</span>
+                  <span className="ml-auto text-xs text-gray-500">2</span>
+                </Link>
+                <Link to="/warehouse" className="flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors">
+                  <CheckCircle2 className="w-3.5 h-3.5 mr-2 text-green-600 flex-shrink-0" />
+                  <span>Appointment</span>
+                  <span className="ml-auto text-xs text-gray-500">3</span>
+                </Link>
+                <Link to="/warehouse" className="flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors">
+                  <ArrowLeftCircle className="w-3.5 h-3.5 mr-2 text-purple-600 flex-shrink-0" />
+                  <span>Return</span>
+                  <span className="ml-auto text-xs text-gray-500">1</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Outbound Tracking Perspective */}
+            <div className="px-4 py-3 border-b border-gray-200">
+              <div className="flex items-center mb-2">
+                <Truck className="w-4 h-4 mr-2 text-orange-600" />
+                <h3 className="text-sm font-semibold text-gray-900">Outbound Tracking</h3>
+              </div>
+              <div className="space-y-1">
+                <button 
+                  onClick={handleLTLFTLClick}
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
+                    currentView === 'map' && showLTLFTLView ? 'bg-blue-50 text-blue-600' : ''
+                  }`}
+                >
+                  <Truck className="w-3.5 h-3.5 mr-2 text-blue-600 flex-shrink-0" />
+                  <span>LTL/FTL</span>
+                  <span className="ml-auto text-xs text-gray-500">3</span>
+                </button>
+                <button 
+                  onClick={handleLastMileClick}
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-green-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
+                    currentView === 'map' && showLastMileView ? 'bg-green-50 text-green-600' : ''
+                  }`}
+                >
+                  <MapPin className="w-3.5 h-3.5 mr-2 text-green-600 flex-shrink-0" />
+                  <span>Last Mile</span>
+                  <span className="ml-auto text-xs text-gray-500">5</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Marketplace Perspective */}
+            <div className="px-4 py-3">
+              <div className="flex items-center mb-2">
+                <ShoppingCart className="w-4 h-4 mr-2 text-pink-600" />
+                <h3 className="text-sm font-semibold text-gray-900">Marketplace</h3>
+              </div>
+              <div className="space-y-1">
+                <button 
+                  onClick={handleSalesOrderClick}
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
+                    currentView === 'map' && showSalesOrderView ? 'bg-blue-50 text-blue-600' : ''
+                  }`}
+                >
+                  <ShoppingCart className="w-3.5 h-3.5 mr-2 text-pink-600 flex-shrink-0" />
+                  <span>Sales Order</span>
+                  <span className="ml-auto text-xs text-gray-500">{mockSalesOrders.filter(so => so.status === 'Pending' || so.status === 'Processing').length}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Content Area - Dynamic View */}
+          <div className="flex-1 min-h-0 bg-white relative">
+            {currentView === 'map' && (
+              <>
+                {/* Toolbar - Analysis button only */}
+                <div className="absolute top-4 right-4 z-10">
+                  <MapAnalysisTools />
+                </div>
+                {/* Map with integrated search */}
+                <ShipmentMap 
+                  showCostView={showCostView}
+                  onCostViewChange={setShowCostView}
+                  showExceptionView={showExceptionView}
+                  onExceptionViewChange={setShowExceptionView}
+                  showPOView={showPOView}
+                  onPOViewChange={setShowPOView}
+                  selectedPOId={selectedPOId}
+                  onPOSelect={setSelectedPOId}
+                  showExceptionSummaryView={showExceptionSummaryView}
+                  onExceptionSummaryViewChange={setShowExceptionSummaryView}
+                  incomingExceptionId={selectedExceptionId}
+                  onExceptionSelect={setSelectedExceptionId}
+                  showSalesOrderView={showSalesOrderView}
+                  onSalesOrderViewChange={setShowSalesOrderView}
+                  incomingSalesOrderId={selectedSalesOrderId}
+                  onSalesOrderSelect={setSelectedSalesOrderId}
+                  showLTLFTLView={showLTLFTLView}
+                  onLTLFTLViewChange={setShowLTLFTLView}
+                  incomingLTLFTLId={selectedLTLFTLId}
+                  onLTLFTLSelect={setSelectedLTLFTLId}
+                  showLastMileView={showLastMileView}
+                  onLastMileViewChange={setShowLastMileView}
+                  incomingLastMileId={selectedLastMileId}
+                  onLastMileSelect={setSelectedLastMileId}
+                />
+                
+                {/* PO Summary Panel - Right Top Corner */}
+                {showPOView && (
+                  <div className="absolute top-4 right-4 z-20">
+                    <POPanelSummary 
+                      onClose={() => setShowPOView(false)}
+                      onPOSelect={(poId) => {
+                        setSelectedPOId(poId)
+                      }}
+                    />
+                  </div>
+                )}
+
+                {/* Exception Summary Panel - Right Top Corner */}
+                {showExceptionSummaryView && (
+                  <div className="absolute top-4 right-4 z-20">
+                    <ExceptionPanelSummary 
+                      onClose={() => setShowExceptionSummaryView(false)}
+                      onExceptionSelect={(exceptionId) => {
+                        setSelectedExceptionId(exceptionId)
+                      }}
+                    />
+                  </div>
+                )}
+
+                {/* Sales Order Summary Panel - Right Top Corner */}
+                {showSalesOrderView && (
+                  <div className="absolute top-4 right-4 z-20">
+                    <SalesOrderPanelSummary 
+                      onClose={() => setShowSalesOrderView(false)}
+                      onSalesOrderSelect={(orderId) => {
+                        setSelectedSalesOrderId(orderId)
+                      }}
+                    />
+                  </div>
+                )}
+
+                {/* LTL/FTL Summary Panel - Right Top Corner */}
+                {showLTLFTLView && (
+                  <div className="absolute top-4 right-4 z-20">
+                    <LTLFTLPanelSummary 
+                      onClose={() => setShowLTLFTLView(false)}
+                      onShipmentSelect={(shipmentId) => {
+                        setSelectedLTLFTLId(shipmentId)
+                      }}
+                    />
+                  </div>
+                )}
+
+                {/* Last Mile Summary Panel - Right Top Corner */}
+                {showLastMileView && (
+                  <div className="absolute top-4 right-4 z-20">
+                    <LastMilePanelSummary 
+                      onClose={() => setShowLastMileView(false)}
+                      onDeliverySelect={(deliveryId) => {
+                        setSelectedLastMileId(deliveryId)
+                      }}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+            
+            {currentView === 'location' && (
+              <LocationView 
+                showCostView={showCostView} 
+                onCostViewChange={setShowCostView}
+                showExceptionView={showExceptionView}
+                onExceptionViewChange={setShowExceptionView}
+              />
+            )}
+            
+            {currentView === 'milestones' && <MilestonesView />}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
+
