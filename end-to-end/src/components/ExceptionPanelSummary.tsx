@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, X, Search, MapPin, Ship, Package, Clock, CheckCircle2, ExternalLink, Filter, ChevronDown, ChevronUp, FileAlert } from 'lucide-react'
+import { AlertTriangle, X, Search, MapPin, Ship, Package, Clock, CheckCircle2, ExternalLink, Filter, ChevronDown, ChevronUp } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { getCriticalExceptions, mockExceptions } from '@/data/mockDataExtended'
@@ -23,8 +23,12 @@ const exceptionTypeLabels: Record<ExceptionType, string> = {
   'CUSTOMS_DELAY': 'Customs Delay',
   'CUSTOMS_HOLD': 'Customs Hold',
   'DETENTION_RISK': 'Detention Risk',
+  'DEMURRAGE_RISK': 'Demurrage Risk',
   'STOCK_OUT_RISK': 'Stock Out Risk',
+  'WAREHOUSE_DELAY': 'Warehouse Delay',
   'REPLENISHMENT_DELAY': 'Replenishment Delay',
+  'CRD_RISK': 'CRD Risk',
+  'CRD_DELAY': 'CRD Delay',
 }
 
 const severityColors = {

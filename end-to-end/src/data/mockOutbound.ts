@@ -37,7 +37,13 @@ export const mockLTLFTLShipments: LTLFTLShipment[] = [
     estimatedArrival: '2024-12-09T10:00:00Z',
     pallets: 8,
     weight: 3200,
-    volume: 450
+    volume: 450,
+    // Sales Order 关联
+    salesOrderIds: ['so-001', 'so-002', 'so-003'],
+    salesOrderCount: 3,
+    totalPackages: 15,
+    outboundDate: '2024-12-08',
+    lastMileDeliveryIds: ['lm-001']
   },
   {
     id: 'ftl-001',
@@ -69,7 +75,13 @@ export const mockLTLFTLShipments: LTLFTLShipment[] = [
     estimatedArrival: '2024-12-09T08:00:00Z',
     pallets: 24,
     weight: 42000,
-    volume: 2800
+    volume: 2800,
+    // Sales Order 关联
+    salesOrderIds: ['so-004', 'so-005'],
+    salesOrderCount: 2,
+    totalPackages: 8,
+    outboundDate: '2024-12-08',
+    lastMileDeliveryIds: ['lm-002']
   },
   {
     id: 'ltl-002',
@@ -101,7 +113,13 @@ export const mockLTLFTLShipments: LTLFTLShipment[] = [
     estimatedArrival: '2024-12-08T18:00:00Z',
     pallets: 12,
     weight: 4800,
-    volume: 680
+    volume: 680,
+    // Sales Order 关联
+    salesOrderIds: ['so-006'],
+    salesOrderCount: 1,
+    totalPackages: 5,
+    outboundDate: '2024-12-08',
+    lastMileDeliveryIds: ['lm-003']
   }
 ]
 
@@ -137,7 +155,12 @@ export const mockLastMileDeliveries: LastMileDelivery[] = [
     estimatedDelivery: '2024-12-08T17:00:00Z',
     packages: 3,
     driverName: 'Mike Johnson',
-    vehicleNumber: 'UPS-789'
+    vehicleNumber: 'UPS-789',
+    // Sales Order 关联
+    salesOrderIds: ['so-001', 'so-002'],
+    salesOrderCount: 2,
+    ltlftlShipmentId: 'ltl-001',
+    weight: 12.5
   },
   {
     id: 'lm-002',
@@ -169,7 +192,12 @@ export const mockLastMileDeliveries: LastMileDelivery[] = [
     estimatedDelivery: '2024-12-09T10:00:00Z',
     packages: 2,
     driverName: 'David Brown',
-    vehicleNumber: 'FDX-456'
+    vehicleNumber: 'FDX-456',
+    // Sales Order 关联
+    salesOrderIds: ['so-004', 'so-005'],
+    salesOrderCount: 2,
+    ltlftlShipmentId: 'ftl-001',
+    weight: 8.3
   },
   {
     id: 'lm-003',
@@ -201,7 +229,12 @@ export const mockLastMileDeliveries: LastMileDelivery[] = [
     estimatedDelivery: '2024-12-09T14:00:00Z',
     packages: 1,
     driverName: 'Lisa Anderson',
-    vehicleNumber: 'AMZ-123'
+    vehicleNumber: 'AMZ-123',
+    // Sales Order 关联
+    salesOrderIds: ['so-006'],
+    salesOrderCount: 1,
+    ltlftlShipmentId: 'ltl-002',
+    weight: 5.2
   },
   {
     id: 'lm-004',
@@ -234,7 +267,11 @@ export const mockLastMileDeliveries: LastMileDelivery[] = [
     actualDelivery: '2024-12-08T11:45:00Z',
     packages: 5,
     driverName: 'James Wilson',
-    vehicleNumber: 'USPS-890'
+    vehicleNumber: 'USPS-890',
+    // Sales Order 关联
+    salesOrderIds: ['so-007', 'so-008'],
+    salesOrderCount: 2,
+    weight: 15.8
   },
   {
     id: 'lm-005',
@@ -257,7 +294,11 @@ export const mockLastMileDeliveries: LastMileDelivery[] = [
     },
     progress: 0,
     estimatedDelivery: '2024-12-10T16:00:00Z',
-    packages: 2
+    packages: 2,
+    // Sales Order 关联
+    salesOrderIds: ['so-009'],
+    salesOrderCount: 1,
+    weight: 6.7
   }
 ]
 

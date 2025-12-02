@@ -18,6 +18,8 @@ const exceptionTypeLabels: Record<ExceptionType, string> = {
   'CUSTOMS_HOLD': 'Customs Hold',
   'WAREHOUSE_DELAY': 'Warehouse Delay',
   'REPLENISHMENT_DELAY': 'Replenishment Delay',
+  'CRD_RISK': 'CRD Risk',
+  'CRD_DELAY': 'CRD Delay',
 }
 
 // 异常类型颜色
@@ -30,6 +32,8 @@ const exceptionTypeColors: Record<ExceptionType, string> = {
   'CUSTOMS_HOLD': '#eab308',     // yellow-500
   'WAREHOUSE_DELAY': '#84cc16',  // lime-500
   'REPLENISHMENT_DELAY': '#06b6d4', // cyan-500
+  'CRD_RISK': '#f59e0b',         // amber-500
+  'CRD_DELAY': '#ef4444',        // red-500
 }
 
 export function ExceptionChart({ exceptions, onSelectType }: ExceptionChartProps) {

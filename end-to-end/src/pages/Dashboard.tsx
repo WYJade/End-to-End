@@ -13,8 +13,11 @@ import { MilestonesView } from '@/components/MilestonesView'
 import { POPanelSummary } from '@/components/POPanelSummary'
 import { ExceptionPanelSummary } from '@/components/ExceptionPanelSummary'
 import { SalesOrderPanelSummary } from '@/components/SalesOrderPanelSummary'
+import { InboundPanelSummary } from '@/components/InboundPanelSummary'
+import { OutboundPanelSummary } from '@/components/OutboundPanelSummary'
 import { LTLFTLPanelSummary } from '@/components/LTLFTLPanelSummary'
 import { LastMilePanelSummary } from '@/components/LastMilePanelSummary'
+import { Appointments } from '@/pages/Appointments'
 
 type ViewType = 'map' | 'location' | 'milestones'
 
@@ -32,6 +35,11 @@ export function Dashboard() {
   const [selectedSalesOrderId, setSelectedSalesOrderId] = useState<string | null>(null) // 选中的Sales Order ID
   const [selectedLTLFTLId, setSelectedLTLFTLId] = useState<string | null>(null) // 选中的LTL/FTL ID
   const [selectedLastMileId, setSelectedLastMileId] = useState<string | null>(null) // 选中的Last Mile ID
+  const [showInboundView, setShowInboundView] = useState(false) // Inbound汇总视图状态
+  const [showOutboundView, setShowOutboundView] = useState(false) // Outbound汇总视图状态
+  const [showAppointmentView, setShowAppointmentView] = useState(false) // Appointment视图状态
+  const [selectedInboundId, setSelectedInboundId] = useState<string | null>(null) // 选中的Inbound ID
+  const [selectedOutboundId, setSelectedOutboundId] = useState<string | null>(null) // 选中的Outbound ID
   const stats = mockDashboardStats
   const recentPOs = mockPOs.slice(0, 3)
   const activeShipments = mockShipments.filter(s => !s.timeline.every(t => t.completed)).slice(0, 3)
@@ -139,6 +147,64 @@ export function Dashboard() {
     setShowExceptionSummaryView(false)
     setShowSalesOrderView(false)
     setShowLTLFTLView(false)
+    setShowInboundView(false)
+    setShowOutboundView(false)
+  }
+
+  // 处理Inbound点击 - 在当前地图上显示Inbound汇总面板
+  const handleInboundClick = () => {
+    // 如果当前不在Map视图，先切换到Map视图
+    if (currentView !== 'map') {
+      setCurrentView('map')
+    }
+    // 唤醒Inbound汇总弹窗，关闭其他弹窗
+    setShowInboundView(true)
+    setShowCostView(false)
+    setShowPOView(false)
+    setShowExceptionView(false)
+    setShowExceptionSummaryView(false)
+    setShowSalesOrderView(false)
+    setShowLTLFTLView(false)
+    setShowLastMileView(false)
+    setShowOutboundView(false)
+  }
+
+  // 处理Outbound点击 - 在当前地图上显示Outbound汇总面板
+  const handleOutboundClick = () => {
+    // 如果当前不在Map视图，先切换到Map视图
+    if (currentView !== 'map') {
+      setCurrentView('map')
+    }
+    // 唤醒Outbound汇总弹窗，关闭其他弹窗
+    setShowOutboundView(true)
+    setShowCostView(false)
+    setShowPOView(false)
+    setShowExceptionView(false)
+    setShowExceptionSummaryView(false)
+    setShowSalesOrderView(false)
+    setShowLTLFTLView(false)
+    setShowLastMileView(false)
+    setShowInboundView(false)
+    setShowAppointmentView(false)
+  }
+
+  // 处理Appointment点击 - 在当前地图上显示Appointment视图
+  const handleAppointmentClick = () => {
+    // 如果当前不在Map视图，先切换到Map视图
+    if (currentView !== 'map') {
+      setCurrentView('map')
+    }
+    // 唤醒Appointment视图，关闭其他弹窗
+    setShowAppointmentView(true)
+    setShowCostView(false)
+    setShowPOView(false)
+    setShowExceptionView(false)
+    setShowExceptionSummaryView(false)
+    setShowSalesOrderView(false)
+    setShowLTLFTLView(false)
+    setShowLastMileView(false)
+    setShowInboundView(false)
+    setShowOutboundView(false)
   }
 
   return (
@@ -382,21 +448,30 @@ export function Dashboard() {
                 <h3 className="text-sm font-semibold text-gray-900">Warehouse</h3>
               </div>
               <div className="space-y-1">
-                <Link to="/warehouse" className="flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors">
+                <button 
+                  onClick={handleInboundClick}
+                  className="w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors"
+                >
                   <ArrowRightCircle className="w-3.5 h-3.5 mr-2 text-blue-600 flex-shrink-0" />
                   <span>Inbound</span>
                   <span className="ml-auto text-xs text-gray-500">{stats.pendingReceiving}</span>
-                </Link>
-                <Link to="/warehouse" className="flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors">
+                </button>
+                <button 
+                  onClick={handleOutboundClick}
+                  className="w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors"
+                >
                   <ArrowRightCircle className="w-3.5 h-3.5 mr-2 text-orange-600 flex-shrink-0 transform rotate-180" />
                   <span>Outbound</span>
                   <span className="ml-auto text-xs text-gray-500">2</span>
-                </Link>
-                <Link to="/warehouse" className="flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors">
+                </button>
+                <button 
+                  onClick={handleAppointmentClick}
+                  className="w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors"
+                >
                   <CheckCircle2 className="w-3.5 h-3.5 mr-2 text-green-600 flex-shrink-0" />
                   <span>Appointment</span>
                   <span className="ml-auto text-xs text-gray-500">3</span>
-                </Link>
+                </button>
                 <Link to="/warehouse" className="flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors">
                   <ArrowLeftCircle className="w-3.5 h-3.5 mr-2 text-purple-600 flex-shrink-0" />
                   <span>Return</span>
@@ -490,6 +565,14 @@ export function Dashboard() {
                   onLastMileViewChange={setShowLastMileView}
                   incomingLastMileId={selectedLastMileId}
                   onLastMileSelect={setSelectedLastMileId}
+                  showInboundView={showInboundView}
+                  onInboundViewChange={setShowInboundView}
+                  incomingInboundId={selectedInboundId}
+                  onInboundSelect={setSelectedInboundId}
+                  showOutboundView={showOutboundView}
+                  onOutboundViewChange={setShowOutboundView}
+                  incomingOutboundId={selectedOutboundId}
+                  onOutboundSelect={setSelectedOutboundId}
                 />
                 
                 {/* PO Summary Panel - Right Top Corner */}
@@ -549,6 +632,37 @@ export function Dashboard() {
                         setSelectedLastMileId(deliveryId)
                       }}
                     />
+                  </div>
+                )}
+
+                {/* Inbound Summary Panel - Right Top Corner */}
+                {showInboundView && (
+                  <div className="absolute top-4 right-4 z-20">
+                    <InboundPanelSummary 
+                      onClose={() => setShowInboundView(false)}
+                      onInboundSelect={(inboundId) => {
+                        setSelectedInboundId(inboundId)
+                      }}
+                    />
+                  </div>
+                )}
+
+                {/* Outbound Summary Panel - Right Top Corner */}
+                {showOutboundView && (
+                  <div className="absolute top-4 right-4 z-20">
+                    <OutboundPanelSummary 
+                      onClose={() => setShowOutboundView(false)}
+                      onOutboundSelect={(outboundId) => {
+                        setSelectedOutboundId(outboundId)
+                      }}
+                    />
+                  </div>
+                )}
+
+                {/* Appointment View - Overlay on Map */}
+                {showAppointmentView && (
+                  <div className="absolute inset-0 z-30 bg-white">
+                    <Appointments embedded={true} onClose={() => setShowAppointmentView(false)} />
                   </div>
                 )}
               </>

@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom'
 import { Card, CardContent, CardHeader } from '@/components/ui/Card'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/Button'
-import { X, ExternalLink, MapPin, ShoppingCart, Truck, Package, Calendar, Clock, User, Store, Ship } from 'lucide-react'
+import { X, ExternalLink, MapPin, ShoppingCart, Truck, Package, Calendar, Clock, User, Store, Ship, ArrowRight, CheckCircle2 } from 'lucide-react'
 import type { SalesOrder } from '@/types/scope1'
 import { formatDate } from '@/lib/utils'
+import { mockLTLFTLShipments, mockLastMileDeliveries } from '@/data/mockOutbound'
 
 interface SalesOrderPanelProps {
   order: SalesOrder
@@ -30,7 +31,7 @@ export function SalesOrderPanel({ order, position = 'top-left', onClose, onViewS
   const shipments = order.lastMileShipments || (order.lastMileShipment ? [order.lastMileShipment] : [])
   const hasShipment = isShipped && shipments.length > 0
   
-  const [activeTab, setActiveTab] = useState<'summary' | 'shipping' | 'shipment'>('summary')
+  const [activeTab, setActiveTab] = useState<'summary' | 'shipping' | 'shipment' | 'outbound'>('summary')
   const [selectedShipmentIndex, setSelectedShipmentIndex] = useState<number>(0) // 选中的 shipment 索引
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(['summary']))
 
@@ -114,6 +115,18 @@ export function SalesOrderPanel({ order, position = 'top-left', onClose, onViewS
               }`}
             >
               Shipment
+            </button>
+          )}
+          {(order.outboundLTLFTLId || order.outboundLastMileId) && (
+            <button
+              onClick={() => setActiveTab('outbound')}
+              className={`px-3 py-2 text-sm font-medium transition-colors ${
+                activeTab === 'outbound'
+                  ? 'text-blue-600 border-b-2 border-blue-600'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              Outbound Tracking
             </button>
           )}
         </div>
@@ -531,6 +544,250 @@ export function SalesOrderPanel({ order, position = 'top-left', onClose, onViewS
                 )
               })()
             )}
+          </div>
+        )}
+
+        {/* Outbound Tracking Tab */}
+        {activeTab === 'outbound' && (order.outboundLTLFTLId || order.outboundLastMileId) && (
+          <div className="space-y-4">
+            {/* Outbound Tracking Status */}
+            <div className="p-3 bg-blue-50 rounded-lg">
+              <div className="flex items-center justify-between mb-2">
+                <h4 className="text-sm font-semibold text-gray-900">Outbound Tracking Status</h4>
+                <StatusBadge status={order.status === 'Delivered' ? 'Delivered' : 'In Transit'} />
+              </div>
+              {order.outboundDate && (
+                <div className="text-xs text-gray-600">
+                  Outbound Date: {formatDate(order.outboundDate)}
+                </div>
+              )}
+            </div>
+
+            {/* LTL/FTL Shipment */}
+            {order.outboundLTLFTLId && (() => {
+              const ltlftl = mockLTLFTLShipments.find(s => s.id === order.outboundLTLFTLId)
+              if (!ltlftl) return null
+              
+              return (
+                <div className="p-3 border border-blue-200 rounded-lg">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center space-x-2">
+                      <Truck className="w-4 h-4 text-blue-600" />
+                      <h5 className="text-sm font-semibold text-gray-900">LTL/FTL Shipment</h5>
+                    </div>
+                    <StatusBadge status={ltlftl.status} />
+                  </div>
+                  <div className="space-y-2 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-600">Shipment Number:</span>
+                      <span className="font-medium text-gray-900">{ltlftl.shipmentNumber}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-600">Type:</span>
+                      <span className={`px-2 py-0.5 rounded text-xs font-medium ${
+                        ltlftl.type === 'LTL' ? 'bg-blue-100 text-blue-700' : 'bg-blue-200 text-blue-800'
+                      }`}>
+                        {ltlftl.type}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-600">Carrier:</span>
+                      <span className="font-medium text-gray-900">{ltlftl.carrier}</span>
+                    </div>
+                    {ltlftl.proNumber && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-600">PRO Number:</span>
+                        <span className="font-mono text-xs text-gray-900">{ltlftl.proNumber}</span>
+                      </div>
+                    )}
+                    <div className="pt-2 border-t border-gray-200">
+                      <div className="flex items-center space-x-2 mb-1">
+                        <MapPin className="w-3 h-3 text-gray-400" />
+                        <span className="text-xs text-gray-700">
+                          {ltlftl.originWarehouse.city} → {ltlftl.destinationHub?.city || 'TBD'}
+                        </span>
+                      </div>
+                      {ltlftl.currentLocation && (
+                        <div className="flex items-center space-x-2 text-orange-600">
+                          <Truck className="w-3 h-3" />
+                          <span className="text-xs">Current: {ltlftl.currentLocation.city}, {ltlftl.currentLocation.state}</span>
+                        </div>
+                      )}
+                      {ltlftl.progress !== undefined && (
+                        <div className="mt-2">
+                          <div className="flex items-center justify-between text-xs mb-1">
+                            <span className="text-gray-600">Progress</span>
+                            <span className="font-medium text-blue-600">{ltlftl.progress}%</span>
+                          </div>
+                          <div className="w-full bg-gray-200 rounded-full h-1.5">
+                            <div
+                              className="bg-blue-600 h-1.5 rounded-full transition-all"
+                              style={{ width: `${ltlftl.progress}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <Link
+                      to={`/outbound/ltl-ftl/${ltlftl.id}`}
+                      className="block mt-2 text-center px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded hover:bg-blue-700 transition-colors"
+                    >
+                      View Details
+                    </Link>
+                  </div>
+                </div>
+              )
+            })()}
+
+            {/* Last Mile Delivery */}
+            {order.outboundLastMileId && (() => {
+              const lastMile = mockLastMileDeliveries.find(d => d.id === order.outboundLastMileId)
+              if (!lastMile) return null
+              
+              return (
+                <div className="p-3 border border-green-200 rounded-lg">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center space-x-2">
+                      <MapPin className="w-4 h-4 text-green-600" />
+                      <h5 className="text-sm font-semibold text-gray-900">Last Mile Delivery</h5>
+                    </div>
+                    <StatusBadge status={lastMile.status} />
+                  </div>
+                  <div className="space-y-2 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-600">Delivery Number:</span>
+                      <span className="font-medium text-gray-900">{lastMile.deliveryNumber}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-600">Carrier:</span>
+                      <span className="font-medium text-gray-900">{lastMile.carrier}</span>
+                    </div>
+                    {lastMile.trackingNumber && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-600">Tracking:</span>
+                        <button
+                          onClick={() => {
+                            if (onTrackingClick) {
+                              onTrackingClick(lastMile.trackingNumber!)
+                            }
+                          }}
+                          className="font-mono text-xs text-green-600 hover:text-green-800 hover:underline"
+                        >
+                          {lastMile.trackingNumber}
+                        </button>
+                      </div>
+                    )}
+                    <div className="pt-2 border-t border-gray-200">
+                      <div className="flex items-center space-x-2 mb-1">
+                        <MapPin className="w-3 h-3 text-gray-400" />
+                        <span className="text-xs text-gray-700">
+                          {lastMile.originHub.city} → {lastMile.destination.city}
+                        </span>
+                      </div>
+                      {lastMile.currentLocation && (
+                        <div className="flex items-center space-x-2 text-yellow-600">
+                          <Truck className="w-3 h-3" />
+                          <span className="text-xs">Current: {lastMile.currentLocation.city}, {lastMile.currentLocation.state}</span>
+                        </div>
+                      )}
+                      {lastMile.progress !== undefined && (
+                        <div className="mt-2">
+                          <div className="flex items-center justify-between text-xs mb-1">
+                            <span className="text-gray-600">Progress</span>
+                            <span className="font-medium text-green-600">{lastMile.progress}%</span>
+                          </div>
+                          <div className="w-full bg-gray-200 rounded-full h-1.5">
+                            <div
+                              className="bg-green-600 h-1.5 rounded-full transition-all"
+                              style={{ width: `${lastMile.progress}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    {lastMile.driverName && (
+                      <div className="text-xs text-gray-600">
+                        Driver: {lastMile.driverName} • Vehicle: {lastMile.vehicleNumber}
+                      </div>
+                    )}
+                    <Link
+                      to={`/outbound/last-mile/${lastMile.id}`}
+                      className="block mt-2 text-center px-3 py-1.5 bg-green-600 text-white text-xs font-medium rounded hover:bg-green-700 transition-colors"
+                    >
+                      View Details
+                    </Link>
+                  </div>
+                </div>
+              )
+            })()}
+
+            {/* Timeline */}
+            <div className="p-3 bg-gray-50 rounded-lg">
+              <h5 className="text-xs font-semibold text-gray-700 mb-2">Timeline</h5>
+              <div className="space-y-2 text-xs">
+                {order.outboundDate && (
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle2 className="w-3 h-3 text-green-600" />
+                    <span className="text-gray-600">Outbound from Warehouse</span>
+                    <span className="text-gray-500 ml-auto">{formatDate(order.outboundDate)}</span>
+                  </div>
+                )}
+                {order.outboundLTLFTLId && (() => {
+                  const ltlftl = mockLTLFTLShipments.find(s => s.id === order.outboundLTLFTLId)
+                  if (!ltlftl) return null
+                  
+                  return (
+                    <>
+                      {ltlftl.status === 'In Transit' && (
+                        <div className="flex items-center space-x-2">
+                          <Clock className="w-3 h-3 text-orange-600 animate-pulse" />
+                          <span className="text-gray-600">LTL/FTL In Transit</span>
+                          {ltlftl.currentLocation?.timestamp && (
+                            <span className="text-gray-500 ml-auto">{formatDate(ltlftl.currentLocation.timestamp)}</span>
+                          )}
+                        </div>
+                      )}
+                      {ltlftl.status === 'At Hub' && (
+                        <div className="flex items-center space-x-2">
+                          <CheckCircle2 className="w-3 h-3 text-green-600" />
+                          <span className="text-gray-600">Arrived at Distribution Hub</span>
+                          {ltlftl.actualArrival && (
+                            <span className="text-gray-500 ml-auto">{formatDate(ltlftl.actualArrival)}</span>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  )
+                })()}
+                {order.outboundLastMileId && (() => {
+                  const lastMile = mockLastMileDeliveries.find(d => d.id === order.outboundLastMileId)
+                  if (!lastMile) return null
+                  
+                  return (
+                    <>
+                      {lastMile.status === 'Out for Delivery' && (
+                        <div className="flex items-center space-x-2">
+                          <Truck className="w-3 h-3 text-yellow-600 animate-pulse" />
+                          <span className="text-gray-600">Out for Delivery</span>
+                          {lastMile.currentLocation?.timestamp && (
+                            <span className="text-gray-500 ml-auto">{formatDate(lastMile.currentLocation.timestamp)}</span>
+                          )}
+                        </div>
+                      )}
+                      {lastMile.status === 'Delivered' && (
+                        <div className="flex items-center space-x-2">
+                          <CheckCircle2 className="w-3 h-3 text-green-600" />
+                          <span className="text-gray-600">Delivered</span>
+                          {lastMile.actualDelivery && (
+                            <span className="text-gray-500 ml-auto">{formatDate(lastMile.actualDelivery)}</span>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  )
+                })()}
+              </div>
+            </div>
           </div>
         )}
       </CardContent>

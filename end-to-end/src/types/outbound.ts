@@ -44,6 +44,14 @@ export interface LTLFTLShipment {
   pallets?: number
   weight?: number // lbs
   volume?: number // cubic feet
+  // Sales Order 关联
+  salesOrderIds?: string[] // 关联的 Sales Order IDs
+  salesOrderCount?: number // 关联的订单数量
+  totalPackages?: number // 总包裹数
+  // 出库信息
+  outboundDate?: string // 出库日期
+  // 关联的 Last Mile Deliveries
+  lastMileDeliveryIds?: string[] // 关联的 Last Mile Delivery IDs
 }
 
 export interface LastMileDelivery {
@@ -78,5 +86,11 @@ export interface LastMileDelivery {
   packages?: number
   driverName?: string
   vehicleNumber?: string
+  // Sales Order 关联
+  salesOrderIds?: string[] // 关联的 Sales Order IDs
+  salesOrderCount?: number // 关联的订单数量
+  // LTL/FTL 关联
+  ltlftlShipmentId?: string // 关联的 LTL/FTL Shipment ID
+  weight?: number // 重量
 }
 

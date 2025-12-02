@@ -646,9 +646,10 @@ export const mockSalesOrders: SalesOrder[] = [
     quantity: 2,
     unitPrice: 24.99,
     totalAmount: 49.98,
-    status: 'Pending',
+    status: 'Shipped',
     orderDate: '2024-11-20T10:30:00Z',
     expectedShipDate: '2024-12-08',
+    actualShipDate: '2024-12-08',
     fulfillmentMethod: 'FBM',
     warehouseLocation: 'Los Angeles Distribution Center',
     warehouseCoordinates: [-118.24, 33.74],
@@ -670,7 +671,18 @@ export const mockSalesOrders: SalesOrder[] = [
       state: 'CA',
       country: 'USA',
       coordinates: [-117.16, 32.72]
-    }
+    },
+    // Outbound Tracking 关联
+    outboundLTLFTLId: 'ltl-001',
+    outboundLastMileId: 'lm-001',
+    outboundWarehouse: {
+      id: 'W-001',
+      name: 'Los Angeles Distribution Center',
+      location: 'Los Angeles, CA',
+      coordinates: [-118.24, 33.74]
+    },
+    outboundDate: '2024-12-08',
+    outboundTime: '10:00'
   },
   {
     id: 'so-002',
@@ -692,6 +704,17 @@ export const mockSalesOrders: SalesOrder[] = [
     carrier: 'Amazon Logistics',
     trackingNumber: '1Z999AA10123456784',
     shipmentId: 'ship-001',
+    // Outbound Tracking 关联
+    outboundLTLFTLId: 'ltl-001',
+    outboundLastMileId: 'lm-001',
+    outboundWarehouse: {
+      id: 'W-001',
+      name: 'Los Angeles Distribution Center',
+      location: 'Los Angeles, CA',
+      coordinates: [-118.24, 33.74]
+    },
+    outboundDate: '2024-12-08',
+    outboundTime: '10:00',
     originLocation: {
       city: 'Los Angeles',
       state: 'CA',
@@ -757,7 +780,18 @@ export const mockSalesOrders: SalesOrder[] = [
       state: 'OR',
       country: 'USA',
       coordinates: [-122.68, 45.52]
-    }
+    },
+    // Outbound Tracking 关联
+    outboundLTLFTLId: 'ltl-001',
+    outboundLastMileId: 'lm-001',
+    outboundWarehouse: {
+      id: 'W-001',
+      name: 'Los Angeles Distribution Center',
+      location: 'Los Angeles, CA',
+      coordinates: [-118.24, 33.74]
+    },
+    outboundDate: '2024-12-08',
+    outboundTime: '10:00'
   },
   {
     id: 'so-004',
@@ -768,14 +802,27 @@ export const mockSalesOrders: SalesOrder[] = [
     quantity: 3,
     unitPrice: 14.99,
     totalAmount: 44.97,
-    status: 'Processing',
+    status: 'Shipped',
     orderDate: '2024-11-21T11:45:00Z',
     expectedShipDate: '2024-12-09',
+    actualShipDate: '2024-12-08',
     fulfillmentMethod: 'FBA',
-    warehouseLocation: 'Amazon FBA Warehouse - LHR1',
+    warehouseLocation: 'New York Warehouse',
+    warehouseCoordinates: [-74.0, 40.7],
     eta: '2024-12-11',
-    carrier: 'Amazon Logistics EU',
-    trackingNumber: 'TBA123456789000'
+    carrier: 'XPO Logistics',
+    trackingNumber: 'TBA123456789000',
+    // Outbound Tracking 关联
+    outboundLTLFTLId: 'ftl-001',
+    outboundLastMileId: 'lm-002',
+    outboundWarehouse: {
+      id: 'W-002',
+      name: 'New York Warehouse',
+      location: 'New York, NY',
+      coordinates: [-74.0, 40.7]
+    },
+    outboundDate: '2024-12-08',
+    outboundTime: '08:00'
   },
   {
     id: 'so-005',
@@ -856,6 +903,16 @@ export const mockSalesOrders: SalesOrder[] = [
     }
   },
 ]
+
+// 根据 ID 获取 Sales Order
+export const getSalesOrderById = (id: string): SalesOrder | undefined => {
+  return mockSalesOrders.find(order => order.id === id)
+}
+
+// 根据多个 ID 获取 Sales Orders
+export const getSalesOrdersByIds = (ids: string[]): SalesOrder[] => {
+  return mockSalesOrders.filter(order => ids.includes(order.id))
+}
 
 // ==================== CRD Exception 数据 ====================
 

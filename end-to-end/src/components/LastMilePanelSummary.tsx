@@ -4,8 +4,10 @@ import { MapPin, Truck, X, Search, ChevronDown, ChevronUp, ExternalLink, Clock, 
 import { Card, CardContent } from '@/components/ui/Card'
 import { StatusBadge } from '@/components/StatusBadge'
 import { mockLastMileDeliveries } from '@/data/mockOutbound'
+import { getSalesOrdersByIds } from '@/data/mockDataExtended'
 import type { LastMileDelivery, OutboundShipmentStatus } from '@/types/outbound'
 import { formatDate } from '@/lib/utils'
+import { ShoppingCart } from 'lucide-react'
 
 interface LastMilePanelSummaryProps {
   onClose?: () => void
@@ -31,13 +33,25 @@ export function LastMilePanelSummary({ onClose, onDeliverySelect }: LastMilePane
     // 搜索过滤
     if (searchQuery) {
       const query = searchQuery.toLowerCase()
-      filtered = filtered.filter(delivery => 
-        delivery.deliveryNumber.toLowerCase().includes(query) ||
-        delivery.trackingNumber?.toLowerCase().includes(query) ||
-        delivery.carrier.toLowerCase().includes(query) ||
-        delivery.destination.name.toLowerCase().includes(query) ||
-        delivery.destination.city.toLowerCase().includes(query)
-      )
+      filtered = filtered.filter(delivery => {
+        const matchesDelivery = 
+          delivery.deliveryNumber.toLowerCase().includes(query) ||
+          delivery.trackingNumber?.toLowerCase().includes(query) ||
+          delivery.carrier.toLowerCase().includes(query) ||
+          delivery.destination.name.toLowerCase().includes(query) ||
+          delivery.destination.city.toLowerCase().includes(query)
+        
+        // 搜索关联的 Sales Orders
+        if (delivery.salesOrderIds && delivery.salesOrderIds.length > 0) {
+          const salesOrders = getSalesOrdersByIds(delivery.salesOrderIds)
+          const matchesSalesOrder = salesOrders.some(order => 
+            order.orderNumber.toLowerCase().includes(query)
+          )
+          return matchesDelivery || matchesSalesOrder
+        }
+        
+        return matchesDelivery
+      })
     }
 
     // 状态过滤
@@ -333,63 +347,102 @@ export function LastMilePanelSummary({ onClose, onDeliverySelect }: LastMilePane
             </div>
           ) : (
             <div className="space-y-2">
-              {displayedDeliveries.map((delivery) => (
-                <div
-                  key={delivery.id}
-                  className="group p-2 border border-gray-200 rounded-lg hover:bg-green-50 hover:border-green-300 cursor-pointer transition-all"
-                  onClick={() => handleDeliveryClick(delivery.id)}
-                >
-                  <div className="flex items-start justify-between mb-1">
-                    <div className="flex items-center space-x-2 flex-1">
-                      <MapPin className="w-3.5 h-3.5 flex-shrink-0 text-green-600" />
-                      <span className="text-xs font-semibold text-gray-900 flex-1 line-clamp-1">
-                        {delivery.deliveryNumber}
-                      </span>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      <StatusBadge status={delivery.status} />
-                      <Link
-                        to={`/warehouse/${delivery.id}`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-green-200 rounded"
-                        title="View Details"
-                      >
-                        <ExternalLink className="w-3 h-3 text-green-600" />
-                      </Link>
-                    </div>
-                  </div>
-                  <div className="text-xs text-gray-600 mt-1">
-                    <div className="flex items-center justify-between mb-1">
-                      <div className="flex items-center space-x-2">
-                        <MapPin className="w-3 h-3 text-gray-400" />
-                        <span className="text-xs text-gray-700">
-                          {delivery.originHub.city} → {delivery.destination.city}
+              {displayedDeliveries.map((delivery) => {
+                const associatedSalesOrders = delivery.salesOrderIds 
+                  ? getSalesOrdersByIds(delivery.salesOrderIds)
+                  : []
+                
+                return (
+                  <div
+                    key={delivery.id}
+                    className="group p-2 border border-gray-200 rounded-lg hover:bg-green-50 hover:border-green-300 cursor-pointer transition-all"
+                    onClick={() => handleDeliveryClick(delivery.id)}
+                  >
+                    <div className="flex items-start justify-between mb-1">
+                      <div className="flex items-center space-x-2 flex-1">
+                        <MapPin className="w-3.5 h-3.5 flex-shrink-0 text-green-600" />
+                        <span className="text-xs font-semibold text-gray-900 flex-1 line-clamp-1">
+                          {delivery.deliveryNumber}
                         </span>
                       </div>
-                      {delivery.progress !== undefined && (
-                        <span className="text-xs font-medium text-green-600">{delivery.progress}%</span>
+                      <div className="flex items-center space-x-1">
+                        <StatusBadge status={delivery.status} />
+                        <Link
+                          to={`/warehouse/${delivery.id}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-green-200 rounded"
+                          title="View Details"
+                        >
+                          <ExternalLink className="w-3 h-3 text-green-600" />
+                        </Link>
+                      </div>
+                    </div>
+                    <div className="text-xs text-gray-600 mt-1">
+                      <div className="flex items-center justify-between mb-1">
+                        <div className="flex items-center space-x-2">
+                          <MapPin className="w-3 h-3 text-gray-400" />
+                          <span className="text-xs text-gray-700">
+                            {delivery.originHub.city} → {delivery.destination.city}
+                          </span>
+                        </div>
+                        {delivery.progress !== undefined && (
+                          <span className="text-xs font-medium text-green-600">{delivery.progress}%</span>
+                        )}
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] text-gray-500">{delivery.carrier}</span>
+                        {delivery.trackingNumber && (
+                          <span className="text-[10px] text-gray-500 font-mono">{delivery.trackingNumber}</span>
+                        )}
+                      </div>
+                      {delivery.currentLocation && (
+                        <div className="mt-1 text-[10px] text-yellow-600 flex items-center space-x-1">
+                          <Truck className="w-3 h-3" />
+                          <span>Current: {delivery.currentLocation.city}, {delivery.currentLocation.state}</span>
+                        </div>
+                      )}
+                      {delivery.driverName && (
+                        <div className="mt-1 text-[10px] text-gray-500">
+                          Driver: {delivery.driverName} • Vehicle: {delivery.vehicleNumber}
+                        </div>
+                      )}
+                      {/* Sales Orders 关联信息 */}
+                      {associatedSalesOrders.length > 0 && (
+                        <div className="mt-2 pt-2 border-t border-gray-200">
+                          <div className="flex items-center space-x-1 mb-1">
+                            <ShoppingCart className="w-3 h-3 text-green-600" />
+                            <span className="text-[10px] font-medium text-gray-700">
+                              {delivery.salesOrderCount || associatedSalesOrders.length} Sales Order{associatedSalesOrders.length > 1 ? 's' : ''}
+                            </span>
+                            {delivery.ltlftlShipmentId && (
+                              <span className="text-[10px] text-gray-500 ml-2">
+                                • LTL/FTL: {delivery.ltlftlShipmentId}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex flex-wrap gap-1">
+                            {associatedSalesOrders.slice(0, 3).map((order) => (
+                              <Link
+                                key={order.id}
+                                to={`/sales-orders/${order.id}`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="text-[10px] px-1.5 py-0.5 bg-green-50 text-green-700 rounded hover:bg-green-100 transition-colors"
+                              >
+                                {order.orderNumber}
+                              </Link>
+                            ))}
+                            {associatedSalesOrders.length > 3 && (
+                              <span className="text-[10px] text-gray-500 px-1.5 py-0.5">
+                                +{associatedSalesOrders.length - 3} more
+                              </span>
+                            )}
+                          </div>
+                        </div>
                       )}
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] text-gray-500">{delivery.carrier}</span>
-                      {delivery.trackingNumber && (
-                        <span className="text-[10px] text-gray-500 font-mono">{delivery.trackingNumber}</span>
-                      )}
-                    </div>
-                    {delivery.currentLocation && (
-                      <div className="mt-1 text-[10px] text-yellow-600 flex items-center space-x-1">
-                        <Truck className="w-3 h-3" />
-                        <span>Current: {delivery.currentLocation.city}, {delivery.currentLocation.state}</span>
-                      </div>
-                    )}
-                    {delivery.driverName && (
-                      <div className="mt-1 text-[10px] text-gray-500">
-                        Driver: {delivery.driverName} • Vehicle: {delivery.vehicleNumber}
-                      </div>
-                    )}
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           )}
           

@@ -10,11 +10,17 @@ import { mockShipments, mockPOs, mockInTransitInventory, mockWarehouseInventory 
 import { mockSalesOrders, getCriticalExceptions } from '@/data/mockDataExtended'
 import { getAllPOsExtended, getPOExtended } from '@/data/mockPOExtended'
 import { mockLTLFTLShipments, mockLastMileDeliveries } from '@/data/mockOutbound'
+import { mockInboundPlans, mockOutboundPlans } from '@/data/mockWarehouse'
 import { InventoryCostPanel } from '@/components/InventoryCostPanel'
 import { ExceptionPanel } from '@/components/ExceptionPanel'
 import { POPanel } from '@/components/POPanel'
 import { SalesOrderPanel } from '@/components/SalesOrderPanel'
+import { LTLFTLPanel } from '@/components/LTLFTLPanel'
+import { LastMilePanel } from '@/components/LastMilePanel'
+import { InboundPlanPanel } from '@/components/InboundPlanPanel'
+import { OutboundPlanPanel } from '@/components/OutboundPlanPanel'
 import type { LTLFTLShipment, LastMileDelivery } from '@/types/outbound'
+import type { InboundPlan, OutboundPlan } from '@/types/warehouse'
 import type { PO } from '@/types'
 import type { SalesOrder, ExceptionRecord } from '@/types/scope1'
 
@@ -249,7 +255,7 @@ const routes: Route[] = [
   },
 ]
 
-type DetailType = 'shipment' | 'po' | 'sales' | 'ltlftl' | 'lastmile'
+type DetailType = 'shipment' | 'po' | 'sales' | 'ltlftl' | 'lastmile' | 'inbound' | 'outbound'
 
 interface ShipmentMapProps {
   showCostView?: boolean
@@ -276,6 +282,14 @@ interface ShipmentMapProps {
   onLastMileViewChange?: (show: boolean) => void
   incomingLastMileId?: string | null
   onLastMileSelect?: (deliveryId: string | null) => void
+  showInboundView?: boolean
+  onInboundViewChange?: (show: boolean) => void
+  incomingInboundId?: string | null
+  onInboundSelect?: (inboundId: string | null) => void
+  showOutboundView?: boolean
+  onOutboundViewChange?: (show: boolean) => void
+  incomingOutboundId?: string | null
+  onOutboundSelect?: (outboundId: string | null) => void
 }
 
 export function ShipmentMap({ 
@@ -302,7 +316,15 @@ export function ShipmentMap({
   showLastMileView = false,
   onLastMileViewChange,
   incomingLastMileId = null,
-  onLastMileSelect
+  onLastMileSelect,
+  showInboundView = false,
+  onInboundViewChange,
+  incomingInboundId = null,
+  onInboundSelect,
+  showOutboundView = false,
+  onOutboundViewChange,
+  incomingOutboundId = null,
+  onOutboundSelect
 }: ShipmentMapProps = {}) {
   const location = useLocation()
   const [tooltipContent, setTooltipContent] = useState('')
@@ -311,7 +333,13 @@ export function ShipmentMap({
   const [selectedExceptionId, setSelectedExceptionId] = useState<string | null>(null)
   const [selectedPO, setSelectedPO] = useState<PO | null>(null)
   const [selectedSalesOrder, setSelectedSalesOrder] = useState<SalesOrder | null>(null)
+  const [selectedLTLFTL, setSelectedLTLFTL] = useState<LTLFTLShipment | null>(null)
+  const [selectedLastMile, setSelectedLastMile] = useState<LastMileDelivery | null>(null)
+  const [selectedInbound, setSelectedInbound] = useState<InboundPlan | null>(null)
+  const [selectedOutbound, setSelectedOutbound] = useState<OutboundPlan | null>(null)
   const [detailType, setDetailType] = useState<DetailType | null>(null)
+  const [mapCenter, setMapCenter] = useState<[number, number]>([20, 20])
+  const [mapScale, setMapScale] = useState(150)
 
   // 从location state读取viewPO，如果有则自动显示PO
   useEffect(() => {
@@ -387,10 +415,91 @@ export function ShipmentMap({
     }
   }, [incomingLastMileId, onLastMileSelect])
 
+  // 监听 incomingInboundId 的变化，自动显示 Inbound
+  useEffect(() => {
+    if (incomingInboundId && onInboundSelect) {
+      const inbound = mockInboundPlans.find(p => p.id === incomingInboundId || p.planNumber === incomingInboundId)
+      if (inbound) {
+        setSelectedShipment(null)
+        setSelectedPO(null)
+        setSelectedSalesOrder(null)
+        setSelectedLTLFTL(null)
+        setSelectedLastMile(null)
+        setSelectedInbound(null)
+        setSelectedOutbound(null)
+        setSelectedRoute(null)
+        setSelectedExceptionId(null)
+        setSelectedInbound(inbound)
+        setDetailType('inbound')
+      }
+      setTimeout(() => {
+        onInboundSelect(null)
+      }, 100)
+    }
+  }, [incomingInboundId, onInboundSelect])
+
+  // 监听 incomingOutboundId 的变化，自动显示 Outbound
+  useEffect(() => {
+    if (incomingOutboundId && onOutboundSelect) {
+      const outbound = mockOutboundPlans.find(p => p.id === incomingOutboundId || p.planNumber === incomingOutboundId)
+      if (outbound) {
+        setSelectedShipment(null)
+        setSelectedPO(null)
+        setSelectedSalesOrder(null)
+        setSelectedLTLFTL(null)
+        setSelectedLastMile(null)
+        setSelectedInbound(null)
+        setSelectedOutbound(null)
+        setSelectedRoute(null)
+        setSelectedExceptionId(null)
+        setSelectedOutbound(outbound)
+        setDetailType('outbound')
+      }
+      setTimeout(() => {
+        onOutboundSelect(null)
+      }, 100)
+    }
+  }, [incomingOutboundId, onOutboundSelect])
+
+  // 当 showInboundView 变化时，聚焦到显示 Inbound 路线的区域（中国到美国）
+  useEffect(() => {
+    if (showInboundView) {
+      // 聚焦到太平洋中部区域，以便同时看到中国和美国
+      setMapCenter([-170, 30]) // 太平洋中部坐标
+      setMapScale(100) // 缩小以显示跨太平洋路线
+    }
+  }, [showInboundView])
+
+  // 当 showOutboundView 变化时，聚焦到美国区域
+  useEffect(() => {
+    if (showOutboundView) {
+      // 聚焦到美国中心区域（大约是美国中部）
+      setMapCenter([-98, 39]) // 美国中部坐标
+      setMapScale(400) // 放大到美国区域
+    }
+  }, [showOutboundView])
+
+  // 当 showLTLFTLView 或 showLastMileView 变化时，聚焦到美国区域
+  useEffect(() => {
+    if (showLTLFTLView || showLastMileView) {
+      // 聚焦到美国中心区域（大约是美国中部）
+      setMapCenter([-98, 39]) // 美国中部坐标
+      setMapScale(400) // 放大到美国区域
+    } else if (!showLTLFTLView && !showLastMileView && !showSalesOrderView && !showInboundView && !showOutboundView) {
+      // 如果没有显示任何特定视图，恢复默认视图
+      setMapCenter([20, 20])
+      setMapScale(150)
+    }
+  }, [showLTLFTLView, showLastMileView, showSalesOrderView, showInboundView, showOutboundView])
+
   const handleClear = () => {
     setSelectedShipment(null)
     setSelectedPO(null)
     setSelectedSalesOrder(null)
+    setSelectedLTLFTL(null)
+    setSelectedLastMile(null)
+    setSelectedInbound(null)
+    setSelectedOutbound(null)
     setSelectedRoute(null)
     setDetailType(null)
     setSelectedExceptionId(null)
@@ -457,6 +566,49 @@ export function ShipmentMap({
         return '#f59e0b' // amber
       default:
         return '#6b7280' // gray
+    }
+  }
+
+  // 获取 Inbound 路线颜色和样式
+  const getInboundRouteStyle = (status: InboundPlan['status'], isSelected: boolean) => {
+    const baseColors: Record<InboundPlan['status'], { color: string; dashArray: string }> = {
+      'Planned': { color: '#9ca3af', dashArray: '5,5' }, // 灰色虚线
+      'In Transit': { color: '#f97316', dashArray: '0' }, // 橙色实线
+      'Arrived': { color: '#10b981', dashArray: '0' }, // 绿色实线
+      'Receiving': { color: '#3b82f6', dashArray: '0' }, // 蓝色实线
+      'QC': { color: '#3b82f6', dashArray: '0' }, // 蓝色实线
+      'Putaway': { color: '#3b82f6', dashArray: '0' }, // 蓝色实线
+      'Completed': { color: '#059669', dashArray: '0' }, // 深绿色实线
+      'Exception': { color: '#ef4444', dashArray: '0' }, // 红色实线
+    }
+    
+    const style = baseColors[status] || baseColors['Planned']
+    return {
+      stroke: isSelected ? style.color : style.color,
+      strokeWidth: isSelected ? 4 : 3,
+      strokeDasharray: style.dashArray,
+      opacity: isSelected ? 0.9 : 0.7,
+    }
+  }
+
+  // 获取 Outbound 路线颜色和样式
+  const getOutboundRouteStyle = (status: OutboundPlan['status'], isSelected: boolean) => {
+    const baseColors: Record<OutboundPlan['status'], { color: string; dashArray: string }> = {
+      'Planned': { color: '#9ca3af', dashArray: '5,5' }, // 灰色虚线
+      'Allocated': { color: '#eab308', dashArray: '0' }, // 黄色实线
+      'Picking': { color: '#3b82f6', dashArray: '0' }, // 蓝色实线
+      'Packing': { color: '#a855f7', dashArray: '0' }, // 紫色实线
+      'Ready': { color: '#10b981', dashArray: '0' }, // 绿色实线
+      'Shipped': { color: '#059669', dashArray: '4,4' }, // 深绿色虚线
+      'Exception': { color: '#ef4444', dashArray: '0' }, // 红色实线
+    }
+    
+    const style = baseColors[status] || baseColors['Planned']
+    return {
+      stroke: isSelected ? style.color : style.color,
+      strokeWidth: isSelected ? 3 : 2,
+      strokeDasharray: style.dashArray,
+      opacity: isSelected ? 0.8 : 0.6,
     }
   }
 
@@ -533,6 +685,22 @@ export function ShipmentMap({
         break
       case 'sales':
         handleSalesOrderSelect(id)
+        break
+      case 'ltlftl':
+        const ltlftl = mockLTLFTLShipments.find(s => s.id === id)
+        if (ltlftl) {
+          handleClear()
+          setSelectedLTLFTL(ltlftl)
+          setDetailType('ltlftl')
+        }
+        break
+      case 'lastmile':
+        const lastMile = mockLastMileDeliveries.find(d => d.id === id)
+        if (lastMile) {
+          handleClear()
+          setSelectedLastMile(lastMile)
+          setDetailType('lastmile')
+        }
         break
     }
   }
@@ -799,6 +967,71 @@ export function ShipmentMap({
         </div>
       )}
 
+      {/* LTL/FTL Panel - Overlay */}
+      {selectedLTLFTL && detailType === 'ltlftl' && (
+        <div className="absolute top-20 left-4 z-20">
+          <LTLFTLPanel
+            shipment={selectedLTLFTL}
+            position="top-left"
+            onClose={handleClear}
+            onSalesOrderSelect={(orderId) => {
+              // 切换到 Sales Order 视图
+              handleClear()
+              handleSalesOrderSelect(orderId)
+            }}
+          />
+        </div>
+      )}
+
+      {/* Last Mile Panel - Overlay */}
+      {selectedLastMile && detailType === 'lastmile' && (
+        <div className="absolute top-20 left-4 z-20">
+          <LastMilePanel
+            delivery={selectedLastMile}
+            position="top-left"
+            onClose={handleClear}
+            onSalesOrderSelect={(orderId) => {
+              // 切换到 Sales Order 视图
+              handleClear()
+              handleSalesOrderSelect(orderId)
+            }}
+            onTrackingClick={(trackingNumber) => {
+              // 点击 Tracking Number 时，重新聚焦到该 Last Mile delivery
+              if (detailType !== 'lastmile' || selectedLastMile?.trackingNumber !== trackingNumber) {
+                const delivery = mockLastMileDeliveries.find(d => d.trackingNumber === trackingNumber)
+                if (delivery) {
+                  handleClear()
+                  setSelectedLastMile(delivery)
+                  setDetailType('lastmile')
+                }
+              }
+            }}
+          />
+        </div>
+      )}
+
+      {/* Inbound Plan Panel - Overlay */}
+      {selectedInbound && detailType === 'inbound' && (
+        <div className="absolute top-20 left-4 z-20">
+          <InboundPlanPanel
+            plan={selectedInbound}
+            position="top-left"
+            onClose={handleClear}
+          />
+        </div>
+      )}
+
+      {/* Outbound Plan Panel - Overlay */}
+      {selectedOutbound && detailType === 'outbound' && (
+        <div className="absolute top-20 left-4 z-20">
+          <OutboundPlanPanel
+            plan={selectedOutbound}
+            position="top-left"
+            onClose={handleClear}
+          />
+        </div>
+      )}
+
       {/* Exception Details Card - Overlay */}
       {selectedExceptionId && showExceptionView && (() => {
         const exception = exceptions.find(e => e.exceptionId === selectedExceptionId)
@@ -987,10 +1220,11 @@ export function ShipmentMap({
 
       {/* Map */}
       <ComposableMap
+        key={`map-${mapCenter[0]}-${mapCenter[1]}-${mapScale}`}
         projection="geoMercator"
         projectionConfig={{
-          scale: 150,
-          center: [20, 20]
+          scale: mapScale,
+          center: mapCenter
         }}
         className="w-full h-full"
       >
@@ -1575,6 +1809,293 @@ export function ShipmentMap({
               </React.Fragment>
             )
           })}
+
+          {/* Inbound Routes - PO → Warehouse */}
+          {showInboundView && mockInboundPlans
+            .filter(plan => plan.supplierLocation && plan.warehouseCoordinates)
+            .map((plan) => {
+              const originCoords = plan.supplierLocation!.coordinates
+              const destCoords = plan.warehouseCoordinates!
+              const isSelected = selectedInbound?.id === plan.id
+              const routeStyle = getInboundRouteStyle(plan.status, isSelected)
+              
+              return (
+                <React.Fragment key={plan.id}>
+                  {/* Route Line - 根据状态显示不同颜色和样式 */}
+                  <Line
+                    from={originCoords}
+                    to={destCoords}
+                    stroke={routeStyle.stroke}
+                    strokeWidth={routeStyle.strokeWidth}
+                    strokeDasharray={routeStyle.strokeDasharray}
+                    opacity={routeStyle.opacity}
+                  />
+                  
+                  {/* Origin Marker (Supplier) */}
+                  <Marker
+                    coordinates={originCoords}
+                    onMouseEnter={() => setTooltipContent(`Supplier: ${plan.supplierName}`)}
+                    onMouseLeave={() => setTooltipContent('')}
+                    onClick={() => {
+                      handleClear()
+                      setSelectedInbound(plan)
+                      setDetailType('inbound')
+                    }}
+                  >
+                    <g transform="translate(-8, -8)">
+                      <circle r="8" fill="#f97316" opacity={0.3}>
+                        <animate
+                          attributeName="r"
+                          from="8"
+                          to="14"
+                          dur="1.5s"
+                          repeatCount="indefinite"
+                        />
+                        <animate
+                          attributeName="opacity"
+                          from="0.6"
+                          to="0"
+                          dur="1.5s"
+                          repeatCount="indefinite"
+                        />
+                      </circle>
+                      <circle r="8" fill="#f97316" stroke="white" strokeWidth="2" />
+                      <text textAnchor="middle" y="4" fontSize="12" fill="white">🏭</text>
+                    </g>
+                  </Marker>
+
+                  {/* Destination Marker (Warehouse) */}
+                  <Marker
+                    coordinates={destCoords}
+                    onMouseEnter={() => setTooltipContent(`Warehouse: ${plan.warehouseName}`)}
+                    onMouseLeave={() => setTooltipContent('')}
+                    onClick={() => {
+                      handleClear()
+                      setSelectedInbound(plan)
+                      setDetailType('inbound')
+                    }}
+                  >
+                    <g transform="translate(-8, -8)">
+                      <circle r="8" fill="#ea580c" opacity={0.3}>
+                        <animate
+                          attributeName="r"
+                          from="8"
+                          to="14"
+                          dur="1.5s"
+                          repeatCount="indefinite"
+                        />
+                        <animate
+                          attributeName="opacity"
+                          from="0.6"
+                          to="0"
+                          dur="1.5s"
+                          repeatCount="indefinite"
+                        />
+                      </circle>
+                      <circle r="8" fill="#ea580c" stroke="white" strokeWidth="2" />
+                      <text textAnchor="middle" y="4" fontSize="12" fill="white">🏢</text>
+                    </g>
+                  </Marker>
+                </React.Fragment>
+              )
+            })}
+
+          {/* Outbound Routes - Warehouse → Customer (via Sales Orders) */}
+          {showOutboundView && mockOutboundPlans
+            .filter(plan => plan.warehouseCoordinates)
+            .map((plan) => {
+              // 获取关联的 Sales Orders 来显示路线
+              const salesOrders = plan.salesOrderIds
+                .map(id => mockSalesOrders.find(so => so.id === id))
+                .filter(Boolean) as SalesOrder[]
+              
+              const routeStyle = getOutboundRouteStyle(plan.status, selectedOutbound?.id === plan.id)
+              
+              return (
+                <React.Fragment key={plan.id}>
+                  {salesOrders.map(salesOrder => {
+                    // 优先使用 customer.coordinates，如果没有则使用 destinationLocation.coordinates
+                    const destCoords = salesOrder.customer?.coordinates || salesOrder.destinationLocation?.coordinates
+                    if (!destCoords || !plan.warehouseCoordinates) return null
+                    
+                    const originCoords = plan.warehouseCoordinates
+                    const isSelected = selectedOutbound?.id === plan.id
+                    
+                    return (
+                      <React.Fragment key={`${plan.id}-${salesOrder.id}`}>
+                        {/* Route Line - 根据状态显示不同颜色和样式 */}
+                        <Line
+                          from={originCoords}
+                          to={destCoords}
+                          stroke={routeStyle.stroke}
+                          strokeWidth={routeStyle.strokeWidth}
+                          strokeDasharray={routeStyle.strokeDasharray}
+                          opacity={routeStyle.opacity}
+                        />
+                        
+                        {/* Origin Marker (Warehouse) */}
+                        <Marker
+                          coordinates={originCoords}
+                          onMouseEnter={() => setTooltipContent(`Warehouse: ${plan.warehouseName}`)}
+                          onMouseLeave={() => setTooltipContent('')}
+                          onClick={() => {
+                            handleClear()
+                            setSelectedOutbound(plan)
+                            setDetailType('outbound')
+                          }}
+                        >
+                          <g transform="translate(-8, -8)">
+                            <circle r="8" fill="#16a34a" opacity={0.3}>
+                              <animate
+                                attributeName="r"
+                                from="8"
+                                to="14"
+                                dur="1.5s"
+                                repeatCount="indefinite"
+                              />
+                              <animate
+                                attributeName="opacity"
+                                from="0.6"
+                                to="0"
+                                dur="1.5s"
+                                repeatCount="indefinite"
+                              />
+                            </circle>
+                            <circle r="8" fill="#16a34a" stroke="white" strokeWidth="2" />
+                            <text textAnchor="middle" y="4" fontSize="12" fill="white">🏢</text>
+                          </g>
+                        </Marker>
+
+                        {/* Destination Marker (Customer) */}
+                        <Marker
+                          coordinates={destCoords}
+                          onMouseEnter={() => setTooltipContent(`Customer: ${salesOrder.customer?.name || salesOrder.orderNumber}`)}
+                          onMouseLeave={() => setTooltipContent('')}
+                          onClick={() => {
+                            handleClear()
+                            setSelectedOutbound(plan)
+                            setDetailType('outbound')
+                          }}
+                        >
+                          <g transform="translate(-6, -6)">
+                            <circle r="6" fill="#15803d" opacity={0.3}>
+                              <animate
+                                attributeName="r"
+                                from="6"
+                                to="12"
+                                dur="1.5s"
+                                repeatCount="indefinite"
+                              />
+                              <animate
+                                attributeName="opacity"
+                                from="0.6"
+                                to="0"
+                                dur="1.5s"
+                                repeatCount="indefinite"
+                              />
+                            </circle>
+                            <circle r="6" fill="#15803d" stroke="white" strokeWidth="2" />
+                            <text textAnchor="middle" y="3" fontSize="10" fill="white">🏠</text>
+                          </g>
+                        </Marker>
+                      </React.Fragment>
+                    )
+                  })}
+                </React.Fragment>
+              )
+            })}
+
+          {/* Warehouse Markers - 显示所有仓库位置 */}
+          {(showInboundView || showOutboundView) && (() => {
+            // 获取所有唯一的仓库坐标
+            const warehouses = new Map<string, { 
+              id: string
+              name: string
+              coordinates: [number, number]
+              inboundCount: number
+              outboundCount: number
+            }>()
+            
+            // 收集 Inbound 仓库
+            if (showInboundView) {
+              mockInboundPlans.forEach(plan => {
+                if (plan.warehouseCoordinates) {
+                  const key = `${plan.warehouseCoordinates[0]},${plan.warehouseCoordinates[1]}`
+                  if (!warehouses.has(key)) {
+                    warehouses.set(key, {
+                      id: plan.warehouseId,
+                      name: plan.warehouseName,
+                      coordinates: plan.warehouseCoordinates,
+                      inboundCount: 0,
+                      outboundCount: 0
+                    })
+                  }
+                  warehouses.get(key)!.inboundCount++
+                }
+              })
+            }
+            
+            // 收集 Outbound 仓库
+            if (showOutboundView) {
+              mockOutboundPlans.forEach(plan => {
+                if (plan.warehouseCoordinates) {
+                  const key = `${plan.warehouseCoordinates[0]},${plan.warehouseCoordinates[1]}`
+                  if (!warehouses.has(key)) {
+                    warehouses.set(key, {
+                      id: plan.warehouseId,
+                      name: plan.warehouseName,
+                      coordinates: plan.warehouseCoordinates,
+                      inboundCount: 0,
+                      outboundCount: 0
+                    })
+                  }
+                  warehouses.get(key)!.outboundCount++
+                }
+              })
+            }
+            
+            return Array.from(warehouses.values()).map(warehouse => {
+              const hasActivity = warehouse.inboundCount > 0 || warehouse.outboundCount > 0
+              
+              return (
+                <Marker
+                  key={warehouse.id}
+                  coordinates={warehouse.coordinates}
+                  onMouseEnter={() => setTooltipContent(
+                    `Warehouse: ${warehouse.name}\nInbound: ${warehouse.inboundCount}, Outbound: ${warehouse.outboundCount}`
+                  )}
+                  onMouseLeave={() => setTooltipContent('')}
+                  onClick={() => {
+                    // 可以在这里添加仓库详情面板
+                    setTooltipContent(`Warehouse: ${warehouse.name}`)
+                  }}
+                >
+                  <g transform="translate(-10, -10)">
+                    {hasActivity && (
+                      <circle r="10" fill="#3b82f6" opacity={0.3}>
+                        <animate
+                          attributeName="r"
+                          from="10"
+                          to="18"
+                          dur="2s"
+                          repeatCount="indefinite"
+                        />
+                        <animate
+                          attributeName="opacity"
+                          from="0.6"
+                          to="0"
+                          dur="2s"
+                          repeatCount="indefinite"
+                        />
+                      </circle>
+                    )}
+                    <circle r="10" fill="#3b82f6" stroke="white" strokeWidth="2" />
+                    <text textAnchor="middle" y="5" fontSize="14" fill="white">🏢</text>
+                  </g>
+                </Marker>
+              )
+            })
+          })()}
 
           {/* Last Mile Markers and Routes - US Domestic Delivery */}
           {showLastMileView && mockLastMileDeliveries.map((delivery) => {

@@ -11,6 +11,11 @@ import { Warehouse } from './pages/Warehouse'
 import { ExceptionDashboard } from './pages/ExceptionDashboard'
 import { SKUMappingCenter } from './pages/SKUMappingCenter'
 import { OMSReplenishment } from './pages/OMSReplenishment'
+import InboundPlans from './pages/InboundPlans'
+import InboundPlanDetailPage from './pages/InboundPlanDetailPage'
+import OutboundPlans from './pages/OutboundPlans'
+import OutboundPlanDetailPage from './pages/OutboundPlanDetailPage'
+import { Appointments } from './pages/Appointments'
 
 function App() {
   return (
@@ -23,6 +28,11 @@ function App() {
         <Route path="/shipments" element={<ShipmentList />} />
         <Route path="/shipments/:id" element={<ShipmentDetail />} />
         <Route path="/warehouse" element={<Warehouse />} />
+        <Route path="/warehouse/inbound" element={<InboundPlans />} />
+        <Route path="/warehouse/inbound/:id" element={<InboundPlanDetailPage />} />
+        <Route path="/warehouse/outbound" element={<OutboundPlans />} />
+        <Route path="/warehouse/outbound/:id" element={<OutboundPlanDetailPage />} />
+        <Route path="/appointments" element={<Appointments />} />
         <Route path="/exceptions" element={<ExceptionDashboard />} />
         <Route path="/sku-mapping" element={<SKUMappingCenter />} />
         <Route path="/oms-replenishment" element={<OMSReplenishment />} />

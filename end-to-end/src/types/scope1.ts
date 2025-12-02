@@ -371,6 +371,20 @@ export interface SalesOrder {
     }
     progress?: number // 运输进度 0-100
   }>
+  // Outbound Tracking 关联（用于跟踪出库订单）
+  outboundLTLFTLId?: string // 关联的 LTL/FTL Shipment ID
+  outboundLTLFTLIds?: string[] // 关联的多个 LTL/FTL Shipment IDs
+  outboundLastMileId?: string // 关联的 Last Mile Delivery ID
+  outboundLastMileIds?: string[] // 关联的多个 Last Mile Delivery IDs
+  // 出库信息
+  outboundWarehouse?: {
+    id: string
+    name: string
+    location: string
+    coordinates: [number, number]
+  }
+  outboundDate?: string // 出库日期
+  outboundTime?: string // 出库时间
 }
 
 // ==================== CRD Exception Models ====================

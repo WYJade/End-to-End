@@ -4,8 +4,10 @@ import { Truck, Package, X, MapPin, Search, ChevronDown, ChevronUp, ExternalLink
 import { Card, CardContent } from '@/components/ui/Card'
 import { StatusBadge } from '@/components/StatusBadge'
 import { mockLTLFTLShipments } from '@/data/mockOutbound'
+import { getSalesOrdersByIds } from '@/data/mockDataExtended'
 import type { LTLFTLShipment, OutboundShipmentType, OutboundShipmentStatus } from '@/types/outbound'
 import { formatDate } from '@/lib/utils'
+import { ShoppingCart } from 'lucide-react'
 
 interface LTLFTLPanelSummaryProps {
   onClose?: () => void
@@ -33,13 +35,25 @@ export function LTLFTLPanelSummary({ onClose, onShipmentSelect }: LTLFTLPanelSum
     // 搜索过滤
     if (searchQuery) {
       const query = searchQuery.toLowerCase()
-      filtered = filtered.filter(shipment => 
-        shipment.shipmentNumber.toLowerCase().includes(query) ||
-        shipment.proNumber?.toLowerCase().includes(query) ||
-        shipment.carrier.toLowerCase().includes(query) ||
-        shipment.originWarehouse.name.toLowerCase().includes(query) ||
-        shipment.destinationHub?.name.toLowerCase().includes(query)
-      )
+      filtered = filtered.filter(shipment => {
+        const matchesShipment = 
+          shipment.shipmentNumber.toLowerCase().includes(query) ||
+          shipment.proNumber?.toLowerCase().includes(query) ||
+          shipment.carrier.toLowerCase().includes(query) ||
+          shipment.originWarehouse.name.toLowerCase().includes(query) ||
+          shipment.destinationHub?.name.toLowerCase().includes(query)
+        
+        // 搜索关联的 Sales Orders
+        if (shipment.salesOrderIds && shipment.salesOrderIds.length > 0) {
+          const salesOrders = getSalesOrdersByIds(shipment.salesOrderIds)
+          const matchesSalesOrder = salesOrders.some(order => 
+            order.orderNumber.toLowerCase().includes(query)
+          )
+          return matchesShipment || matchesSalesOrder
+        }
+        
+        return matchesShipment
+      })
     }
 
     // 类型过滤
@@ -365,67 +379,101 @@ export function LTLFTLPanelSummary({ onClose, onShipmentSelect }: LTLFTLPanelSum
             </div>
           ) : (
             <div className="space-y-2">
-              {displayedShipments.map((shipment) => (
-                <div
-                  key={shipment.id}
-                  className="group p-2 border border-gray-200 rounded-lg hover:bg-blue-50 hover:border-blue-300 cursor-pointer transition-all"
-                  onClick={() => handleShipmentClick(shipment.id)}
-                >
-                  <div className="flex items-start justify-between mb-1">
-                    <div className="flex items-center space-x-2 flex-1">
-                      <Truck className={`w-3.5 h-3.5 flex-shrink-0 ${
-                        shipment.type === 'LTL' ? 'text-blue-600' : 'text-blue-800'
-                      }`} />
-                      <span className="text-xs font-semibold text-gray-900 flex-1 line-clamp-1">
-                        {shipment.shipmentNumber}
-                      </span>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${
-                        shipment.type === 'LTL' 
-                          ? 'bg-blue-100 text-blue-700' 
-                          : 'bg-blue-200 text-blue-800'
-                      }`}>
-                        {shipment.type}
-                      </span>
-                      <StatusBadge status={shipment.status} />
-                      <Link
-                        to={`/warehouse/${shipment.id}`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-blue-200 rounded"
-                        title="View Details"
-                      >
-                        <ExternalLink className="w-3 h-3 text-blue-600" />
-                      </Link>
-                    </div>
-                  </div>
-                  <div className="text-xs text-gray-600 mt-1">
-                    <div className="flex items-center justify-between mb-1">
-                      <div className="flex items-center space-x-2">
-                        <MapPin className="w-3 h-3 text-gray-400" />
-                        <span className="text-xs text-gray-700">
-                          {shipment.originWarehouse.city} → {shipment.destinationHub?.city || 'TBD'}
+              {displayedShipments.map((shipment) => {
+                const associatedSalesOrders = shipment.salesOrderIds 
+                  ? getSalesOrdersByIds(shipment.salesOrderIds)
+                  : []
+                
+                return (
+                  <div
+                    key={shipment.id}
+                    className="group p-2 border border-gray-200 rounded-lg hover:bg-blue-50 hover:border-blue-300 cursor-pointer transition-all"
+                    onClick={() => handleShipmentClick(shipment.id)}
+                  >
+                    <div className="flex items-start justify-between mb-1">
+                      <div className="flex items-center space-x-2 flex-1">
+                        <Truck className={`w-3.5 h-3.5 flex-shrink-0 ${
+                          shipment.type === 'LTL' ? 'text-blue-600' : 'text-blue-800'
+                        }`} />
+                        <span className="text-xs font-semibold text-gray-900 flex-1 line-clamp-1">
+                          {shipment.shipmentNumber}
                         </span>
                       </div>
-                      {shipment.progress !== undefined && (
-                        <span className="text-xs font-medium text-blue-600">{shipment.progress}%</span>
-                      )}
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] text-gray-500">{shipment.carrier}</span>
-                      {shipment.proNumber && (
-                        <span className="text-[10px] text-gray-500 font-mono">PRO: {shipment.proNumber}</span>
-                      )}
-                    </div>
-                    {shipment.currentLocation && (
-                      <div className="mt-1 text-[10px] text-orange-600 flex items-center space-x-1">
-                        <Truck className="w-3 h-3" />
-                        <span>Current: {shipment.currentLocation.city}, {shipment.currentLocation.state}</span>
+                      <div className="flex items-center space-x-1">
+                        <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${
+                          shipment.type === 'LTL' 
+                            ? 'bg-blue-100 text-blue-700' 
+                            : 'bg-blue-200 text-blue-800'
+                        }`}>
+                          {shipment.type}
+                        </span>
+                        <StatusBadge status={shipment.status} />
+                        <Link
+                          to={`/warehouse/${shipment.id}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-blue-200 rounded"
+                          title="View Details"
+                        >
+                          <ExternalLink className="w-3 h-3 text-blue-600" />
+                        </Link>
                       </div>
-                    )}
+                    </div>
+                    <div className="text-xs text-gray-600 mt-1">
+                      <div className="flex items-center justify-between mb-1">
+                        <div className="flex items-center space-x-2">
+                          <MapPin className="w-3 h-3 text-gray-400" />
+                          <span className="text-xs text-gray-700">
+                            {shipment.originWarehouse.city} → {shipment.destinationHub?.city || 'TBD'}
+                          </span>
+                        </div>
+                        {shipment.progress !== undefined && (
+                          <span className="text-xs font-medium text-blue-600">{shipment.progress}%</span>
+                        )}
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] text-gray-500">{shipment.carrier}</span>
+                        {shipment.proNumber && (
+                          <span className="text-[10px] text-gray-500 font-mono">PRO: {shipment.proNumber}</span>
+                        )}
+                      </div>
+                      {shipment.currentLocation && (
+                        <div className="mt-1 text-[10px] text-orange-600 flex items-center space-x-1">
+                          <Truck className="w-3 h-3" />
+                          <span>Current: {shipment.currentLocation.city}, {shipment.currentLocation.state}</span>
+                        </div>
+                      )}
+                      {/* Sales Orders 关联信息 */}
+                      {associatedSalesOrders.length > 0 && (
+                        <div className="mt-2 pt-2 border-t border-gray-200">
+                          <div className="flex items-center space-x-1 mb-1">
+                            <ShoppingCart className="w-3 h-3 text-blue-600" />
+                            <span className="text-[10px] font-medium text-gray-700">
+                              {shipment.salesOrderCount || associatedSalesOrders.length} Sales Order{associatedSalesOrders.length > 1 ? 's' : ''}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap gap-1">
+                            {associatedSalesOrders.slice(0, 3).map((order) => (
+                              <Link
+                                key={order.id}
+                                to={`/sales-orders/${order.id}`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="text-[10px] px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded hover:bg-blue-100 transition-colors"
+                              >
+                                {order.orderNumber}
+                              </Link>
+                            ))}
+                            {associatedSalesOrders.length > 3 && (
+                              <span className="text-[10px] text-gray-500 px-1.5 py-0.5">
+                                +{associatedSalesOrders.length - 3} more
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           )}
           
