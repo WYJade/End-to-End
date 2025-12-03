@@ -2,12 +2,13 @@ import React, { useState, useMemo } from 'react'
 import { ViewSwitcher, type ViewMode } from '@/components/ViewSwitcher'
 import { LTLFTLMapView } from '@/components/LTLFTLMapView'
 import { LTLFTLListView } from '@/components/LTLFTLListView'
+import { LTLFTLReportView } from '@/components/LTLFTLReportView'
 import { mockLTLFTLShipments } from '@/data/mockOutbound'
 import type { LTLFTLShipment, OutboundShipmentStatus } from '@/types/outbound'
 
 export function LTLFTLShipments() {
   const [viewMode, setViewMode] = useState<ViewMode>('map')
-  const availableViews: ViewMode[] = ['map', 'list']
+  const availableViews: ViewMode[] = ['map', 'list', 'report']
   
   const [selectedShipment, setSelectedShipment] = useState<LTLFTLShipment | null>(null)
   const [filterType, setFilterType] = useState<'all' | 'LTL' | 'FTL'>('all')
@@ -28,7 +29,7 @@ export function LTLFTLShipments() {
     return result
   }, [filterType, filterStatus])
 
-  // 统计数据
+  // 统计数据（用于 Map/List 视图）
   const stats = {
     total: mockLTLFTLShipments.length,
     ltl: mockLTLFTLShipments.filter(s => s.type === 'LTL').length,
@@ -37,6 +38,27 @@ export function LTLFTLShipments() {
     atHub: mockLTLFTLShipments.filter(s => s.status === 'At Hub').length,
     delivered: mockLTLFTLShipments.filter(s => s.status === 'Delivered').length,
   }
+
+  // Report 统计数据
+  const reportStats = useMemo(() => {
+    const byStatus = mockLTLFTLShipments.reduce((acc, s) => {
+      if (!acc[s.status]) acc[s.status] = 0
+      acc[s.status]++
+      return acc
+    }, {} as Record<string, number>)
+
+    const byType = mockLTLFTLShipments.reduce((acc, s) => {
+      if (!acc[s.type]) acc[s.type] = 0
+      acc[s.type]++
+      return acc
+    }, {} as Record<string, number>)
+
+    return {
+      total: mockLTLFTLShipments.length,
+      byStatus,
+      byType,
+    }
+  }, [])
 
   return (
     <div className="h-full w-full flex">
@@ -72,6 +94,13 @@ export function LTLFTLShipments() {
             filterStatus={filterStatus}
             onFilterStatusChange={setFilterStatus}
             stats={stats}
+          />
+        )}
+        
+        {viewMode === 'report' && (
+          <LTLFTLReportView
+            shipments={mockLTLFTLShipments}
+            stats={reportStats}
           />
         )}
       </div>
