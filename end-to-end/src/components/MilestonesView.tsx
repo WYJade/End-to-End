@@ -1,6 +1,7 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Ship, Plane, Truck, Building2 } from 'lucide-react'
+import { ViewSwitcher, type ViewMode } from '@/components/ViewSwitcher'
 
 interface MilestoneData {
   category: string
@@ -56,10 +57,23 @@ const colors = {
 }
 
 export function MilestonesView() {
+  const [viewMode, setViewMode] = useState<ViewMode>('report')
+  const availableViews: ViewMode[] = ['report', 'list'] // Milestones 支持 report 和 list
   const maxValue = 160
 
   return (
-    <div className="h-full flex flex-col p-6 bg-white overflow-y-auto">
+    <div className="h-full flex">
+      {/* Left Sidebar - View Switcher */}
+      <ViewSwitcher
+        currentView={viewMode}
+        availableViews={availableViews}
+        onViewChange={setViewMode}
+      />
+
+      {/* Right Content Area */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        {viewMode === 'report' && (
+          <div className="h-full flex flex-col p-6 bg-white overflow-y-auto">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 mb-2">Shipment Milestones</h1>
         <p className="text-sm text-gray-600">Track shipments across different transport modes and stages</p>
@@ -202,6 +216,72 @@ export function MilestonesView() {
           </div>
         </CardContent>
       </Card>
+          </div>
+        )}
+        
+        {viewMode === 'list' && (
+          <div className="h-full overflow-auto p-6">
+            <div className="mb-6">
+              <h1 className="text-2xl font-bold text-gray-900 mb-2">Shipment Milestones - List View</h1>
+              <p className="text-sm text-gray-600">Detailed list of shipments by transport mode and stage</p>
+            </div>
+
+            {/* Transport Mode Summary Cards */}
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+              {transportModes.map((mode, idx) => (
+                <Card key={idx} className="hover:shadow-lg transition-shadow">
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      {mode.name.includes('Ocean') ? (
+                        <Ship className="w-4 h-4 text-blue-600" />
+                      ) : mode.name === 'Air' ? (
+                        <Plane className="w-4 h-4 text-purple-600" />
+                      ) : (
+                        <Truck className="w-4 h-4 text-orange-600" />
+                      )}
+                      <span className="text-xs text-gray-600">{mode.name}</span>
+                    </div>
+                    <p className="text-3xl font-bold text-gray-900">{mode.total}</p>
+                    {idx === 0 && (
+                      <p className="text-xs text-green-600 mt-1">+15 since last week</p>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            {/* Detailed List */}
+            <div className="space-y-4">
+              {milestoneCategories.map((category, catIdx) => (
+                <Card key={catIdx}>
+                  <CardContent className="p-6">
+                    <h3 className="text-lg font-bold text-gray-900 mb-4">{category.name} ({category.total})</h3>
+                    <div className="space-y-3">
+                      {Object.entries(category.data).map(([key, value]) => {
+                        const modeName = key === 'oceanFCL' ? 'Ocean FCL' :
+                                         key === 'oceanLCL' ? 'Ocean LCL' :
+                                         key === 'air' ? 'Air' :
+                                         key === 'intTruck' ? 'International Trucking' :
+                                         'Domestic Trucking'
+                        const color = colors[key as keyof typeof colors]
+                        return (
+                          <div key={key} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <div className="flex items-center gap-3">
+                              <div className="w-4 h-4 rounded" style={{ backgroundColor: color }}></div>
+                              <span className="text-sm font-medium text-gray-900">{modeName}</span>
+                            </div>
+                            <span className="text-lg font-bold text-gray-900">{value}</span>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { StatusBadge } from '@/components/StatusBadge'
@@ -6,10 +6,14 @@ import { Button } from '@/components/ui/Button'
 import { Package, ExternalLink, MapPin } from 'lucide-react'
 import { mockPOs } from '@/data/mockData'
 import { formatDate } from '@/lib/utils'
+import { ViewSwitcher, type ViewMode } from '@/components/ViewSwitcher'
+import { ShipmentMap } from '@/components/ShipmentMap'
 
 export function POList() {
   const navigate = useNavigate()
-  const [statusFilter, setStatusFilter] = React.useState<string>('all')
+  const [statusFilter, setStatusFilter] = useState<string>('all')
+  const [viewMode, setViewMode] = useState<ViewMode>('list')
+  const availableViews: ViewMode[] = ['map', 'list'] // POList 支持 map 和 list
 
   const filteredPOs = statusFilter === 'all' 
     ? mockPOs 
@@ -28,14 +32,41 @@ export function POList() {
   }
 
   return (
-    <div className="space-y-8">
-      {/* Page Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">Purchase Orders</h1>
-        <p className="text-gray-500 mt-2">采购订单管理与跟踪</p>
-      </div>
+    <div className="h-full flex">
+      {/* Left Sidebar - View Switcher */}
+      <ViewSwitcher
+        currentView={viewMode}
+        availableViews={availableViews}
+        onViewChange={setViewMode}
+      />
 
-      {/* Filters */}
+      {/* Right Content Area */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        {viewMode === 'map' && (
+          <div className="h-full">
+            <ShipmentMap 
+              showPOView={true}
+              onPOViewChange={() => {}}
+              selectedPOId={null}
+              onPOSelect={(poId) => {
+                if (poId) {
+                  setViewMode('list')
+                }
+              }}
+            />
+          </div>
+        )}
+        
+        {viewMode === 'list' && (
+          <div className="flex-1 flex flex-col min-w-0 overflow-auto">
+            <div className="p-6 space-y-8">
+              {/* Page Header */}
+              <div>
+                <h1 className="text-3xl font-bold text-gray-900">Purchase Orders</h1>
+                <p className="text-gray-500 mt-2">采购订单管理与跟踪</p>
+              </div>
+
+              {/* Filters */}
       <Card>
         <CardContent className="p-6">
           <div className="flex items-center space-x-2 overflow-x-auto">
@@ -153,6 +184,10 @@ export function POList() {
           </CardContent>
         </Card>
       )}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   )
 }

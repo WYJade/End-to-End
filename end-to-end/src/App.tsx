@@ -16,6 +16,10 @@ import InboundPlanDetailPage from './pages/InboundPlanDetailPage'
 import OutboundPlans from './pages/OutboundPlans'
 import OutboundPlanDetailPage from './pages/OutboundPlanDetailPage'
 import { Appointments } from './pages/Appointments'
+import SalesOrders from './pages/SalesOrders'
+import { InventoryCost } from './pages/InventoryCost'
+import { LTLFTLShipments } from './pages/LTLFTLShipments'
+import { LastMileDeliveries } from './pages/LastMileDeliveries'
 
 function App() {
   return (
@@ -32,8 +36,12 @@ function App() {
         <Route path="/warehouse/inbound/:id" element={<InboundPlanDetailPage />} />
         <Route path="/warehouse/outbound" element={<OutboundPlans />} />
         <Route path="/warehouse/outbound/:id" element={<OutboundPlanDetailPage />} />
+        <Route path="/outbound/ltl-ftl" element={<LTLFTLShipments />} />
+        <Route path="/outbound/last-mile" element={<LastMileDeliveries />} />
         <Route path="/appointments" element={<Appointments />} />
+        <Route path="/sales-orders" element={<SalesOrders />} />
         <Route path="/exceptions" element={<ExceptionDashboard />} />
+        <Route path="/inventory-cost" element={<InventoryCost />} />
         <Route path="/sku-mapping" element={<SKUMappingCenter />} />
         <Route path="/oms-replenishment" element={<OMSReplenishment />} />
       </Routes>

@@ -6,11 +6,14 @@ import { Package, Search, Filter, Calendar, MapPin, ArrowRight } from 'lucide-re
 import { mockInboundPlans } from '@/data/mockWarehouse'
 import type { InboundPlan, InboundStatus } from '@/types/warehouse'
 import { formatDate } from '@/lib/utils'
+import { ViewSwitcher, type ViewMode } from '@/components/ViewSwitcher'
 
 export function InboundPlanList() {
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<InboundStatus | 'all'>('all')
   const [warehouseFilter, setWarehouseFilter] = useState<string>('all')
+  const [viewMode, setViewMode] = useState<ViewMode>('list')
+  const availableViews: ViewMode[] = ['list'] // InboundPlanList 目前只支持 list，map 待实现
 
   const filteredPlans = useMemo(() => {
     let filtered = mockInboundPlans
@@ -79,13 +82,23 @@ export function InboundPlanList() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Inbound Management</h1>
-          <p className="text-sm text-gray-600 mt-1">Manage warehouse inbound plans and receiving</p>
-        </div>
+    <div className="h-full flex">
+      {/* Left Sidebar - View Switcher */}
+      <ViewSwitcher
+        currentView={viewMode}
+        availableViews={availableViews}
+        onViewChange={setViewMode}
+      />
+
+      {/* Right Content Area */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-auto">
+        <div className="p-6 space-y-6">
+          {/* Header */}
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">Inbound Management</h1>
+              <p className="text-sm text-gray-600 mt-1">Manage warehouse inbound plans and receiving</p>
+            </div>
         <Link
           to="/warehouse/inbound/new"
           className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
@@ -224,6 +237,8 @@ export function InboundPlanList() {
             </Card>
           ))
         )}
+      </div>
+        </div>
       </div>
     </div>
   )

@@ -9,6 +9,7 @@ import { InventoryCostPanel } from '@/components/InventoryCostPanel'
 import { UnifiedSearch } from '@/components/UnifiedSearch'
 import { Link } from 'react-router-dom'
 import type { ExceptionRecord } from '@/types/scope1'
+import { ViewSwitcher, type ViewMode } from '@/components/ViewSwitcher'
 
 const geoUrl = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'
 
@@ -192,10 +193,12 @@ export function LocationView({
   showExceptionView = false,
   onExceptionViewChange 
 }: LocationViewProps = {}) {
+  const [viewMode, setViewMode] = useState<ViewMode>('map')
   const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null)
   const [filterType, setFilterType] = useState<'all' | 'ship' | 'plane' | 'warehouse' | 'port'>('all')
   const [tooltipContent, setTooltipContent] = useState('')
   const [selectedExceptionId, setSelectedExceptionId] = useState<string | null>(null)
+  const availableViews: ViewMode[] = ['map', 'list'] // Location 支持 map 和 list
 
   // 处理搜索框中的Shipment选择
   const handleShipmentSelect = (shipmentId: string) => {
@@ -326,9 +329,18 @@ export function LocationView({
   }
 
   return (
-    <div className="h-full flex flex-col">
-      {/* Map Area */}
-      <div className="flex-1 relative bg-gradient-to-br from-blue-50 to-slate-100">
+    <div className="h-full flex">
+      {/* Left Sidebar - View Switcher */}
+      <ViewSwitcher
+        currentView={viewMode}
+        availableViews={availableViews}
+        onViewChange={setViewMode}
+      />
+
+      {/* Right Content Area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {viewMode === 'map' && (
+          <div className="flex-1 relative bg-gradient-to-br from-blue-50 to-slate-100">
         {/* Unified Search Bar - Overlay */}
         <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-20 w-full max-w-3xl px-4">
           <UnifiedSearch 
@@ -337,23 +349,6 @@ export function LocationView({
             onSalesOrderSelect={handleSalesOrderSelect}
           />
         </div>
-
-        {/* Exception View Indicator - Only for Exception View */}
-        {showExceptionView && (
-          <div className="absolute top-20 left-4 z-10">
-            <div className="flex items-center gap-3 px-4 py-2 rounded-lg shadow-lg bg-red-600 text-white">
-              <AlertTriangle className="w-5 h-5" />
-              <span className="text-sm font-semibold">Exception View</span>
-              <button
-                onClick={() => onExceptionViewChange?.(false)}
-                className="ml-2 hover:bg-white/20 rounded p-1 transition-colors"
-                title="关闭"
-              >
-                <XCircle className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        )}
 
         {/* Inventory Cost Panel */}
         {showCostView && (
@@ -1131,6 +1126,99 @@ export function LocationView({
             })}
           </ZoomableGroup>
         </ComposableMap>
+          </div>
+        )}
+        
+        {viewMode === 'list' && (
+          <div className="flex-1 overflow-auto p-6">
+            <div className="mb-4">
+              <h2 className="text-xl font-bold text-gray-900 mb-2">Location List</h2>
+              <p className="text-sm text-gray-600">View all assets in a list format</p>
+            </div>
+            
+            {/* Filter Tabs */}
+            <div className="flex gap-2 mb-4">
+              {(['all', 'ship', 'plane', 'warehouse', 'port'] as const).map((type) => (
+                <button
+                  key={type}
+                  onClick={() => setFilterType(type)}
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    filterType === type
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  {type === 'all' ? 'All' : type.charAt(0).toUpperCase() + type.slice(1)}
+                  <span className="ml-2 text-xs opacity-75">
+                    ({type === 'all' ? assets.length : assets.filter(a => a.type === type).length})
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            {/* Assets List */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredAssets.map((asset) => {
+                const Icon = getIcon(asset.type)
+                const color = getColor(asset.type, asset.id)
+                return (
+                  <Card
+                    key={asset.id}
+                    className="hover:shadow-lg transition-shadow cursor-pointer"
+                    onClick={() => {
+                      setSelectedAsset(asset)
+                      setViewMode('map')
+                    }}
+                  >
+                    <CardContent className="p-4">
+                      <div className="flex items-start gap-3">
+                        <div className="flex-shrink-0">
+                          <Icon className="w-6 h-6" style={{ color }} />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h3 className="text-sm font-bold text-gray-900 mb-1 truncate">{asset.name}</h3>
+                          <p className="text-xs text-gray-600 mb-2">{asset.id}</p>
+                          <div className="space-y-1 text-xs">
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Type:</span>
+                              <span className="font-medium text-gray-900 capitalize">{asset.type}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Location:</span>
+                              <span className="font-medium text-gray-900 truncate ml-2">{asset.location}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Status:</span>
+                              <span className="font-medium text-green-600">{asset.status}</span>
+                            </div>
+                            {asset.cargo && (
+                              <div className="flex justify-between">
+                                <span className="text-gray-600">Cargo:</span>
+                                <span className="font-medium text-gray-900">{asset.cargo}</span>
+                              </div>
+                            )}
+                            {asset.voyage && (
+                              <div className="flex justify-between">
+                                <span className="text-gray-600">Voyage:</span>
+                                <span className="font-medium text-gray-900">{asset.voyage}</span>
+                              </div>
+                            )}
+                            {asset.portCode && (
+                              <div className="flex justify-between">
+                                <span className="text-gray-600">Port Code:</span>
+                                <span className="font-mono text-xs font-medium text-gray-900">{asset.portCode}</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )
+              })}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )

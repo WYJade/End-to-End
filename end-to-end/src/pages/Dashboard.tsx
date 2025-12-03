@@ -18,6 +18,7 @@ import { OutboundPanelSummary } from '@/components/OutboundPanelSummary'
 import { LTLFTLPanelSummary } from '@/components/LTLFTLPanelSummary'
 import { LastMilePanelSummary } from '@/components/LastMilePanelSummary'
 import { Appointments } from '@/pages/Appointments'
+import { SalesOrders } from '@/pages/SalesOrders'
 
 type ViewType = 'map' | 'location' | 'milestones'
 
@@ -38,6 +39,7 @@ export function Dashboard() {
   const [showInboundView, setShowInboundView] = useState(false) // Inbound汇总视图状态
   const [showOutboundView, setShowOutboundView] = useState(false) // Outbound汇总视图状态
   const [showAppointmentView, setShowAppointmentView] = useState(false) // Appointment视图状态
+  const [showSalesOrdersView, setShowSalesOrdersView] = useState(false) // Sales Orders视图状态
   const [selectedInboundId, setSelectedInboundId] = useState<string | null>(null) // 选中的Inbound ID
   const [selectedOutboundId, setSelectedOutboundId] = useState<string | null>(null) // 选中的Outbound ID
   const stats = mockDashboardStats
@@ -101,20 +103,24 @@ export function Dashboard() {
     setShowSalesOrderView(false)
   }
 
-  // 处理Sales Order点击 - 在当前地图上显示Sales Order汇总面板
+  // 处理Sales Order点击 - 显示Sales Orders页面（Map/List模式）
   const handleSalesOrderClick = () => {
     // 如果当前不在Map视图，先切换到Map视图
     if (currentView !== 'map') {
       setCurrentView('map')
     }
-    // 唤醒Sales Order汇总弹窗，关闭其他弹窗
-    setShowSalesOrderView(true)
+    // 显示Sales Orders视图，关闭其他弹窗
+    setShowSalesOrdersView(true)
+    setShowSalesOrderView(false)
     setShowCostView(false)
     setShowPOView(false)
     setShowExceptionView(false)
     setShowExceptionSummaryView(false)
     setShowLTLFTLView(false)
     setShowLastMileView(false)
+    setShowInboundView(false)
+    setShowOutboundView(false)
+    setShowAppointmentView(false)
   }
 
   // 处理LTL/FTL点击 - 在当前地图上显示LTL/FTL汇总面板
@@ -315,7 +321,7 @@ export function Dashboard() {
         <CardContent className="p-0 flex-1 flex gap-0 min-h-0">
           {/* Left Sidebar - Different Perspectives - Unified Border */}
           {/* 左侧导航栏始终显示，不因Cost或Exception视图而隐藏 */}
-          <div className="w-72 bg-white border-r border-gray-200 overflow-y-auto">
+          <div className="w-72 bg-white border-r border-gray-200 overflow-y-auto flex-shrink-0">
             {/* Shipment Perspective */}
             <div className="px-4 py-3 border-b border-gray-200">
               <div className="flex items-center mb-2">
@@ -518,10 +524,15 @@ export function Dashboard() {
               </div>
               <div className="space-y-1">
                 <button 
-                  onClick={handleSalesOrderClick}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    handleSalesOrderClick()
+                  }}
                   className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
                     currentView === 'map' && showSalesOrderView ? 'bg-blue-50 text-blue-600' : ''
                   }`}
+                  type="button"
                 >
                   <ShoppingCart className="w-3.5 h-3.5 mr-2 text-pink-600 flex-shrink-0" />
                   <span>Sales Order</span>
@@ -601,7 +612,7 @@ export function Dashboard() {
 
                 {/* Sales Order Summary Panel - Right Top Corner */}
                 {showSalesOrderView && (
-                  <div className="absolute top-4 right-4 z-20">
+                  <div className="absolute top-4 right-4 z-30">
                     <SalesOrderPanelSummary 
                       onClose={() => setShowSalesOrderView(false)}
                       onSalesOrderSelect={(orderId) => {
@@ -663,6 +674,13 @@ export function Dashboard() {
                 {showAppointmentView && (
                   <div className="absolute inset-0 z-30 bg-white">
                     <Appointments embedded={true} onClose={() => setShowAppointmentView(false)} />
+                  </div>
+                )}
+
+                {/* Sales Orders View - Overlay on Map */}
+                {showSalesOrdersView && (
+                  <div className="absolute inset-0 z-30 bg-white">
+                    <SalesOrders embedded={true} onClose={() => setShowSalesOrdersView(false)} />
                   </div>
                 )}
               </>

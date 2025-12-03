@@ -5,7 +5,7 @@
 export type AppointmentType = 'Warehouse' | 'Terminal'
 export type AppointmentSubType = 'Inbound' | 'Outbound' | 'Return' | 'Pickup' | 'Return'
 export type AppointmentStatus = 'Pending' | 'Confirmed' | 'Scheduled' | 'In Progress' | 'Completed' | 'Cancelled' | 'Rescheduled'
-export type AppointmentViewMode = 'map' | 'calendar' | 'list'
+export type AppointmentViewMode = 'map' | 'calendar' | 'list' | 'report'
 export type CalendarViewMode = 'month' | 'week' | 'day'
 
 // 仓库入库预约

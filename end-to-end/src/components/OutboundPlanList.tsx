@@ -6,11 +6,14 @@ import { Truck, Search, Package, ArrowRight } from 'lucide-react'
 import { mockOutboundPlans } from '@/data/mockWarehouse'
 import type { OutboundPlan, OutboundStatus } from '@/types/warehouse'
 import { formatDate } from '@/lib/utils'
+import { ViewSwitcher, type ViewMode } from '@/components/ViewSwitcher'
 
 export function OutboundPlanList() {
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<OutboundStatus | 'all'>('all')
   const [warehouseFilter, setWarehouseFilter] = useState<string>('all')
+  const [viewMode, setViewMode] = useState<ViewMode>('list')
+  const availableViews: ViewMode[] = ['list'] // OutboundPlanList 目前只支持 list，map 待实现
 
   const filteredPlans = useMemo(() => {
     let filtered = mockOutboundPlans
@@ -76,13 +79,23 @@ export function OutboundPlanList() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Outbound Management</h1>
-          <p className="text-sm text-gray-600 mt-1">Manage warehouse outbound plans and shipping</p>
-        </div>
+    <div className="h-full flex">
+      {/* Left Sidebar - View Switcher */}
+      <ViewSwitcher
+        currentView={viewMode}
+        availableViews={availableViews}
+        onViewChange={setViewMode}
+      />
+
+      {/* Right Content Area */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-auto">
+        <div className="p-6 space-y-6">
+          {/* Header */}
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">Outbound Management</h1>
+              <p className="text-sm text-gray-600 mt-1">Manage warehouse outbound plans and shipping</p>
+            </div>
         <Link
           to="/warehouse/outbound/new"
           className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2"
@@ -223,6 +236,8 @@ export function OutboundPlanList() {
             </Card>
           ))
         )}
+      </div>
+        </div>
       </div>
     </div>
   )

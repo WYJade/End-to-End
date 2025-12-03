@@ -1,22 +1,11 @@
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { 
-  LayoutDashboard, 
-  Package, 
-  Ship, 
-  Warehouse, 
-  ShoppingCart,
   Menu,
   X,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
-  ChevronUp,
-  Truck,
-  AlertTriangle,
-  RefreshCw,
-  Link2,
-  DollarSign
+  Truck
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -24,58 +13,24 @@ interface LayoutProps {
   children: React.ReactNode
 }
 
-interface SubMenuItem {
+interface NavigationItem {
   name: string
   href: string
   icon: React.ElementType
 }
 
-interface NavigationItem {
-  name: string
-  href?: string
-  icon: React.ElementType
-  subItems?: SubMenuItem[]
-}
-
 const navigation: NavigationItem[] = [
-  { 
-    name: 'End to End', 
-    icon: Truck,
-    subItems: [
-      { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-      { name: 'Purchase Order', href: '/pos', icon: Package },
-      { name: 'Freight', href: '/shipments', icon: Ship },
-      { name: 'Customs', href: '/exceptions', icon: AlertTriangle },
-      { name: 'Warehouse', href: '/warehouse', icon: Warehouse },
-      { name: 'Finance', href: '/marketplace', icon: DollarSign },
-    ]
-  },
+  { name: 'End to End', href: '/', icon: Truck },
 ]
 
 export function Layout({ children }: LayoutProps) {
   const location = useLocation()
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
-  const [expandedMenus, setExpandedMenus] = React.useState<string[]>(['End to End']) // 默认展开 End to End
 
-  // 检查当前路径是否在某个父菜单下
+  // 检查当前路径是否激活
   const isMenuActive = (item: NavigationItem) => {
-    if (item.href) {
-      return location.pathname === item.href
-    }
-    if (item.subItems) {
-      return item.subItems.some(sub => location.pathname === sub.href)
-    }
-    return false
-  }
-
-  // 切换菜单展开/收起
-  const toggleMenu = (menuName: string) => {
-    setExpandedMenus(prev => 
-      prev.includes(menuName) 
-        ? prev.filter(name => name !== menuName)
-        : [...prev, menuName]
-    )
+    return location.pathname === item.href
   }
 
   return (
@@ -117,78 +72,23 @@ export function Layout({ children }: LayoutProps) {
           {navigation.map((item) => {
             const isActive = isMenuActive(item)
             const Icon = item.icon
-            const isExpanded = expandedMenus.includes(item.name)
-            const hasSubItems = item.subItems && item.subItems.length > 0
 
             return (
-              <div key={item.name}>
-                {/* 父级菜单或普通菜单项 */}
-                {hasSubItems ? (
-                  <button
-                    onClick={() => !sidebarCollapsed && toggleMenu(item.name)}
-                    className={cn(
-                      'w-full flex items-center px-3 py-3 rounded-lg text-sm font-medium transition-all',
-                      isActive
-                        ? 'bg-purple-50 text-purple-900'
-                        : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900',
-                      sidebarCollapsed ? 'justify-center' : 'justify-between'
-                    )}
-                    title={sidebarCollapsed ? item.name : undefined}
-                  >
-                    <div className={cn('flex items-center', !sidebarCollapsed && 'space-x-3')}>
-                      <Icon className={cn('flex-shrink-0', sidebarCollapsed ? 'w-6 h-6' : 'w-5 h-5')} />
-                      {!sidebarCollapsed && <span>{item.name}</span>}
-                    </div>
-                    {!sidebarCollapsed && (
-                      isExpanded ? (
-                        <ChevronUp className="w-4 h-4 text-gray-500" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4 text-gray-500" />
-                      )
-                    )}
-                  </button>
-                ) : (
-                  <Link
-                    to={item.href!}
-                    className={cn(
-                      'flex items-center px-3 py-3 rounded-lg text-sm font-medium transition-all',
-                      isActive
-                        ? 'bg-purple-100 text-purple-900 shadow-sm'
-                        : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
-                      sidebarCollapsed ? 'justify-center' : 'space-x-3'
-                    )}
-                    title={sidebarCollapsed ? item.name : undefined}
-                  >
-                    <Icon className={cn('flex-shrink-0', sidebarCollapsed ? 'w-6 h-6' : 'w-5 h-5')} />
-                    {!sidebarCollapsed && <span>{item.name}</span>}
-                  </Link>
+              <Link
+                key={item.name}
+                to={item.href!}
+                className={cn(
+                  'flex items-center px-3 py-3 rounded-lg text-sm font-medium transition-all',
+                  isActive
+                    ? 'bg-purple-100 text-purple-900 shadow-sm'
+                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
+                  sidebarCollapsed ? 'justify-center' : 'space-x-3'
                 )}
-
-                {/* 子菜单项 */}
-                {hasSubItems && !sidebarCollapsed && isExpanded && (
-                  <div className="mt-1 space-y-1 ml-3 pl-3 border-l-2 border-purple-200">
-                    {item.subItems!.map((subItem) => {
-                      const SubIcon = subItem.icon
-                      const isSubActive = location.pathname === subItem.href
-                      return (
-                        <Link
-                          key={subItem.name}
-                          to={subItem.href}
-                          className={cn(
-                            'flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-all',
-                            isSubActive
-                              ? 'bg-purple-100 text-purple-900 shadow-sm'
-                              : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                          )}
-                        >
-                          <SubIcon className="w-4 h-4 flex-shrink-0" />
-                          <span>{subItem.name}</span>
-                        </Link>
-                      )
-                    })}
-                  </div>
-                )}
-              </div>
+                title={sidebarCollapsed ? item.name : undefined}
+              >
+                <Icon className={cn('flex-shrink-0', sidebarCollapsed ? 'w-6 h-6' : 'w-5 h-5')} />
+                {!sidebarCollapsed && <span>{item.name}</span>}
+              </Link>
             )
           })}
         </nav>
@@ -249,74 +149,22 @@ export function Layout({ children }: LayoutProps) {
               {navigation.map((item) => {
                 const isActive = isMenuActive(item)
                 const Icon = item.icon
-                const isExpanded = expandedMenus.includes(item.name)
-                const hasSubItems = item.subItems && item.subItems.length > 0
 
                 return (
-                  <div key={item.name}>
-                    {/* 父级菜单或普通菜单项 */}
-                    {hasSubItems ? (
-                      <button
-                        onClick={() => toggleMenu(item.name)}
-                        className={cn(
-                          'w-full flex items-center justify-between px-3 py-3 rounded-lg text-sm font-medium transition-colors',
-                          isActive
-                            ? 'bg-purple-50 text-purple-900'
-                            : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
-                        )}
-                      >
-                        <div className="flex items-center space-x-3">
-                          <Icon className="w-5 h-5" />
-                          <span>{item.name}</span>
-                        </div>
-                        {isExpanded ? (
-                          <ChevronUp className="w-4 h-4 text-gray-500" />
-                        ) : (
-                          <ChevronDown className="w-4 h-4 text-gray-500" />
-                        )}
-                      </button>
-                    ) : (
-                      <Link
-                        to={item.href!}
-                        className={cn(
-                          'flex items-center space-x-3 px-3 py-3 rounded-lg text-sm font-medium transition-colors',
-                          isActive
-                            ? 'bg-purple-100 text-purple-900'
-                            : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                        )}
-                        onClick={() => setMobileMenuOpen(false)}
-                      >
-                        <Icon className="w-5 h-5" />
-                        <span>{item.name}</span>
-                      </Link>
+                  <Link
+                    key={item.name}
+                    to={item.href!}
+                    className={cn(
+                      'flex items-center space-x-3 px-3 py-3 rounded-lg text-sm font-medium transition-colors',
+                      isActive
+                        ? 'bg-purple-100 text-purple-900'
+                        : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                     )}
-
-                    {/* 子菜单项 */}
-                    {hasSubItems && isExpanded && (
-                      <div className="mt-1 space-y-1 ml-3 pl-3 border-l-2 border-purple-200">
-                        {item.subItems!.map((subItem) => {
-                          const SubIcon = subItem.icon
-                          const isSubActive = location.pathname === subItem.href
-                          return (
-                            <Link
-                              key={subItem.name}
-                              to={subItem.href}
-                              className={cn(
-                                'flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
-                                isSubActive
-                                  ? 'bg-purple-100 text-purple-900'
-                                  : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                              )}
-                              onClick={() => setMobileMenuOpen(false)}
-                            >
-                              <SubIcon className="w-4 h-4" />
-                              <span>{subItem.name}</span>
-                            </Link>
-                          )
-                        })}
-                      </div>
-                    )}
-                  </div>
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <Icon className="w-5 h-5" />
+                    <span>{item.name}</span>
+                  </Link>
                 )
               })}
             </nav>

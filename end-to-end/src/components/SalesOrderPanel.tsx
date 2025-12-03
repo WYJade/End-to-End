@@ -629,10 +629,10 @@ export function SalesOrderPanel({ order, position = 'top-left', onClose, onViewS
                       )}
                     </div>
                     <Link
-                      to={`/outbound/ltl-ftl/${ltlftl.id}`}
+                      to="/outbound/ltl-ftl"
                       className="block mt-2 text-center px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded hover:bg-blue-700 transition-colors"
                     >
-                      View Details
+                      View in LTL/FTL
                     </Link>
                   </div>
                 </div>
@@ -711,10 +711,10 @@ export function SalesOrderPanel({ order, position = 'top-left', onClose, onViewS
                       </div>
                     )}
                     <Link
-                      to={`/outbound/last-mile/${lastMile.id}`}
+                      to="/outbound/last-mile"
                       className="block mt-2 text-center px-3 py-1.5 bg-green-600 text-white text-xs font-medium rounded hover:bg-green-700 transition-colors"
                     >
-                      View Details
+                      View in Last Mile
                     </Link>
                   </div>
                 </div>

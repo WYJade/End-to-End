@@ -1,19 +1,33 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { Ship, ExternalLink, AlertTriangle } from 'lucide-react'
 import { mockShipments } from '@/data/mockData'
 import { formatDate } from '@/lib/utils'
+import { ViewSwitcher, type ViewMode } from '@/components/ViewSwitcher'
 
 export function ShipmentList() {
+  const [viewMode, setViewMode] = useState<ViewMode>('list')
+  const availableViews: ViewMode[] = ['list'] // ShipmentList 目前只支持 list，map 待实现
+
   return (
-    <div className="space-y-8">
-      {/* Page Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">Shipments</h1>
-        <p className="text-gray-500 mt-2">国际运输追踪与可视化</p>
-      </div>
+    <div className="h-full flex">
+      {/* Left Sidebar - View Switcher */}
+      <ViewSwitcher
+        currentView={viewMode}
+        availableViews={availableViews}
+        onViewChange={setViewMode}
+      />
+
+      {/* Right Content Area */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-auto">
+        <div className="p-6 space-y-8">
+          {/* Page Header */}
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Shipments</h1>
+            <p className="text-gray-500 mt-2">国际运输追踪与可视化</p>
+          </div>
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
@@ -159,6 +173,8 @@ export function ShipmentList() {
             </CardContent>
           </Card>
         ))}
+      </div>
+        </div>
       </div>
     </div>
   )

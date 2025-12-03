@@ -1,8 +1,8 @@
 import React, { useState, useMemo } from 'react'
-import { Map, Calendar, List, Filter, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/Card'
 import { mockAppointments } from '@/data/mockAppointments'
-import type { Appointment, AppointmentViewMode, CalendarViewMode, AppointmentFilters } from '@/types/appointment'
+import type { Appointment, CalendarViewMode, AppointmentFilters } from '@/types/appointment'
 import { AppointmentMapView } from '@/components/AppointmentMapView'
 import { AppointmentCalendarView } from '@/components/AppointmentCalendarView'
 import { AppointmentListView } from '@/components/AppointmentListView'
@@ -13,7 +13,7 @@ interface AppointmentsProps {
 }
 
 export function Appointments({ embedded = false, onClose }: AppointmentsProps = { embedded: false }) {
-  const [viewMode, setViewMode] = useState<AppointmentViewMode>('calendar')
+  const [viewMode, setViewMode] = useState<AppointmentViewMode>('map') // 默认 map 模式
   const [calendarViewMode, setCalendarViewMode] = useState<CalendarViewMode>('month')
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date())
   const [filters, setFilters] = useState<AppointmentFilters>({
@@ -87,86 +87,41 @@ export function Appointments({ embedded = false, onClose }: AppointmentsProps = 
     return result
   }, [filters, searchQuery])
 
-  const handleViewSwitch = (mode: AppointmentViewMode) => {
-    setViewMode(mode)
-    if (mode === 'calendar' && !selectedDate) {
-      setSelectedDate(new Date())
-    }
-  }
-
   return (
-    <div className={`${embedded ? 'h-full w-full flex flex-col' : 'h-full flex flex-col space-y-4'}`}>
+    <div className={`${embedded ? 'h-full w-full' : 'h-full'}`}>
       <Card className={embedded ? 'h-full w-full border-0 shadow-none flex flex-col' : 'h-full flex flex-col'}>
-        <CardContent className={`${embedded ? 'p-4 h-full flex flex-col' : 'p-4'} flex-1 flex flex-col min-h-0 overflow-hidden`}>
-          {/* Header */}
-          <div className="flex items-center justify-between mb-4">
-            {embedded ? (
-              <>
+          <CardContent className={`${embedded ? 'p-4 h-full flex flex-col' : 'p-4'} flex-1 flex flex-col min-h-0 overflow-hidden`}>
+            {/* Header */}
+            <div className="flex items-center justify-between mb-4">
+              {embedded ? (
+                <>
+                  <div>
+                    <h1 className="text-xl font-bold text-gray-900">Appointment Management</h1>
+                    <p className="text-sm text-gray-600 mt-1">
+                      Manage warehouse and terminal appointments
+                    </p>
+                  </div>
+                  {onClose && (
+                    <button
+                      onClick={onClose}
+                      className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                    >
+                      Close
+                    </button>
+                  )}
+                </>
+              ) : (
                 <div>
-                  <h1 className="text-xl font-bold text-gray-900">Appointment Management</h1>
+                  <h1 className="text-2xl font-bold text-gray-900">Appointment Management</h1>
                   <p className="text-sm text-gray-600 mt-1">
                     Manage warehouse and terminal appointments
                   </p>
                 </div>
-                {onClose && (
-                  <button
-                    onClick={onClose}
-                    className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
-                  >
-                    Close
-                  </button>
-                )}
-              </>
-            ) : (
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">Appointment Management</h1>
-                <p className="text-sm text-gray-600 mt-1">
-                  Manage warehouse and terminal appointments
-                </p>
-              </div>
-            )}
-          </div>
-
-          {/* View Switcher */}
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => handleViewSwitch('map')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
-                  viewMode === 'map'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                <Map className="w-4 h-4" />
-                <span>Map</span>
-              </button>
-              <button
-                onClick={() => handleViewSwitch('calendar')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
-                  viewMode === 'calendar'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                <Calendar className="w-4 h-4" />
-                <span>Calendar</span>
-              </button>
-              <button
-                onClick={() => handleViewSwitch('list')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
-                  viewMode === 'list'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                <List className="w-4 h-4" />
-                <span>List</span>
-              </button>
+              )}
             </div>
 
             {/* Filters */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 mb-4">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
@@ -214,43 +169,50 @@ export function Appointments({ embedded = false, onClose }: AppointmentsProps = 
                 </select>
               </div>
             </div>
-          </div>
 
-          {/* View Content */}
-          <div className={`mt-4 flex-1 min-h-0 ${embedded ? 'overflow-hidden' : 'overflow-auto'}`}>
-            {viewMode === 'map' && (
-              <div className={`${embedded ? 'h-full' : 'h-[600px]'} w-full`}>
-                <AppointmentMapView
-                  appointments={filteredAppointments}
-                  selectedAppointment={selectedAppointment}
-                  onAppointmentSelect={setSelectedAppointment}
-                />
-              </div>
-            )}
-            {viewMode === 'calendar' && (
-              <div className="h-full">
-                <AppointmentCalendarView
-                  appointments={filteredAppointments}
-                  viewMode={calendarViewMode}
-                  selectedDate={selectedDate}
-                  onViewModeChange={setCalendarViewMode}
-                  onDateSelect={setSelectedDate}
-                  onAppointmentSelect={setSelectedAppointment}
-                />
-              </div>
-            )}
-            {viewMode === 'list' && (
-              <div className="h-full">
-                <AppointmentListView
-                  appointments={filteredAppointments}
-                  selectedAppointment={selectedAppointment}
-                  onAppointmentSelect={setSelectedAppointment}
-                />
-              </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+            {/* View Content */}
+            <div className="flex-1 min-h-0 overflow-hidden">
+              {viewMode === 'map' && (
+                <div className="h-full">
+                  <AppointmentMapView
+                    appointments={filteredAppointments}
+                    selectedAppointment={selectedAppointment}
+                    onAppointmentSelect={setSelectedAppointment}
+                  />
+                </div>
+              )}
+              {viewMode === 'calendar' && (
+                <div className="h-full overflow-auto">
+                  <AppointmentCalendarView
+                    appointments={filteredAppointments}
+                    viewMode={calendarViewMode}
+                    selectedDate={selectedDate}
+                    onViewModeChange={setCalendarViewMode}
+                    onDateSelect={setSelectedDate}
+                    onAppointmentSelect={setSelectedAppointment}
+                  />
+                </div>
+              )}
+              {viewMode === 'list' && (
+                <div className="h-full overflow-auto">
+                  <AppointmentListView
+                    appointments={filteredAppointments}
+                    selectedAppointment={selectedAppointment}
+                    onAppointmentSelect={setSelectedAppointment}
+                  />
+                </div>
+              )}
+              {viewMode === 'report' && (
+                <div className="h-full flex items-center justify-center text-gray-500">
+                  <div className="text-center">
+                    <p className="text-lg mb-2">Report View</p>
+                    <p className="text-sm">Coming soon...</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
     </div>
   )
 }
