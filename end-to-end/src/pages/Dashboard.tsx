@@ -23,8 +23,9 @@ import { InventoryCost } from '@/pages/InventoryCost'
 import { POList } from '@/pages/POList'
 import { ShipmentException } from '@/pages/ShipmentException'
 import { OrderException } from '@/pages/OrderException'
+import { LTLFTLShipments } from '@/pages/LTLFTLShipments'
 
-type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost' | 'purchase-orders' | 'shipment-exceptions' | 'order-exceptions'
+type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost' | 'purchase-orders' | 'shipment-exceptions' | 'order-exceptions' | 'ltl-ftl'
 
 export function Dashboard() {
   const [currentView, setCurrentView] = useState<ViewType>('map')
@@ -155,7 +156,21 @@ export function Dashboard() {
     setShowAppointmentView(false)
   }
 
-  // 处理LTL/FTL点击 - 导航到LTL/FTL页面（已移除，使用 Link 组件直接导航）
+  // 处理LTL/FTL点击 - 切换到LTLFTLShipments完整视图
+  const handleLTLFTLClick = () => {
+    setCurrentView('ltl-ftl')
+    // 关闭所有面板
+    setShowExceptionView(false)
+    setShowCostView(false)
+    setShowPOView(false)
+    setShowExceptionSummaryView(false)
+    setShowSalesOrderView(false)
+    setShowLastMileView(false)
+    setShowInboundView(false)
+    setShowOutboundView(false)
+    setShowAppointmentView(false)
+    setShowSalesOrdersView(false)
+  }
 
   // 处理Last Mile点击 - 在当前地图上显示Last Mile汇总面板
   const handleLastMileClick = () => {
@@ -513,14 +528,16 @@ export function Dashboard() {
                 <h3 className="text-sm font-semibold text-gray-900">Outbound Tracking</h3>
               </div>
               <div className="space-y-1">
-                <Link 
-                  to="/outbound/ltl-ftl"
-                  className="w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors"
+                <button 
+                  onClick={handleLTLFTLClick}
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
+                    currentView === 'ltl-ftl' ? 'bg-blue-50 text-blue-600' : ''
+                  }`}
                 >
                   <Truck className="w-3.5 h-3.5 mr-2 text-blue-600 flex-shrink-0" />
                   <span>LTL/FTL</span>
                   <span className="ml-auto text-xs text-gray-500">3</span>
-                </Link>
+                </button>
                 <button 
                   onClick={handleLastMileClick}
                   className={`w-full flex items-center text-xs text-gray-700 hover:text-green-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
@@ -726,6 +743,12 @@ export function Dashboard() {
             {currentView === 'order-exceptions' && (
               <div className="absolute inset-0 z-30 bg-white">
                 <OrderException />
+              </div>
+            )}
+            
+            {currentView === 'ltl-ftl' && (
+              <div className="absolute inset-0 z-30 bg-white">
+                <LTLFTLShipments />
               </div>
             )}
           </div>
