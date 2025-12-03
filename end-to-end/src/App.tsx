@@ -20,6 +20,7 @@ import SalesOrders from './pages/SalesOrders'
 import { InventoryCost } from './pages/InventoryCost'
 import { LTLFTLShipments } from './pages/LTLFTLShipments'
 import { LastMileDeliveries } from './pages/LastMileDeliveries'
+import { ShipmentException } from './pages/ShipmentException'
 
 function App() {
   return (
@@ -42,6 +43,7 @@ function App() {
         <Route path="/sales-orders" element={<SalesOrders />} />
         <Route path="/exceptions" element={<ExceptionDashboard />} />
         <Route path="/inventory-cost" element={<InventoryCost />} />
+        <Route path="/shipment-exceptions" element={<ShipmentException />} />
         <Route path="/sku-mapping" element={<SKUMappingCenter />} />
         <Route path="/oms-replenishment" element={<OMSReplenishment />} />
       </Routes>

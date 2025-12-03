@@ -22,8 +22,9 @@ import { SalesOrders } from '@/pages/SalesOrders'
 import { ExceptionDashboard } from '@/pages/ExceptionDashboard'
 import { InventoryCost } from '@/pages/InventoryCost'
 import { POList } from '@/pages/POList'
+import { ShipmentException } from '@/pages/ShipmentException'
 
-type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost' | 'purchase-orders'
+type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost' | 'purchase-orders' | 'shipment-exceptions'
 
 export function Dashboard() {
   const [currentView, setCurrentView] = useState<ViewType>('map')
@@ -76,6 +77,23 @@ export function Dashboard() {
   // 处理Exception点击 - 切换到Exceptions完整视图
   const handleExceptionClick = () => {
     setCurrentView('exceptions')
+    // 关闭所有面板
+    setShowExceptionView(false)
+    setShowCostView(false)
+    setShowPOView(false)
+    setShowExceptionSummaryView(false)
+    setShowSalesOrderView(false)
+    setShowLTLFTLView(false)
+    setShowLastMileView(false)
+    setShowInboundView(false)
+    setShowOutboundView(false)
+    setShowAppointmentView(false)
+    setShowSalesOrdersView(false)
+  }
+
+  // 处理Shipment Exception点击 - 切换到ShipmentException完整视图
+  const handleShipmentExceptionClick = () => {
+    setCurrentView('shipment-exceptions')
     // 关闭所有面板
     setShowExceptionView(false)
     setShowCostView(false)
@@ -366,14 +384,14 @@ export function Dashboard() {
                   <span>Milestones</span>
                 </button>
                 <button 
-                  onClick={handleExceptionClick}
+                  onClick={handleShipmentExceptionClick}
                   className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
-                    currentView === 'exceptions' ? 'bg-blue-50 text-blue-600' : ''
+                    currentView === 'shipment-exceptions' ? 'bg-blue-50 text-blue-600' : ''
                   }`}
                 >
                   <AlertTriangle className="w-3.5 h-3.5 mr-2 text-red-600 flex-shrink-0" />
-                  <span>Exceptions</span>
-                  <span className="ml-auto text-xs text-red-600">{criticalExceptions.length}</span>
+                  <span>Shipment Exceptions</span>
+                  <span className="ml-auto text-xs text-red-600">3</span>
                 </button>
               </div>
             </div>
@@ -738,6 +756,12 @@ export function Dashboard() {
             {currentView === 'purchase-orders' && (
               <div className="absolute inset-0 z-30 bg-white">
                 <POList />
+              </div>
+            )}
+            
+            {currentView === 'shipment-exceptions' && (
+              <div className="absolute inset-0 z-30 bg-white">
+                <ShipmentException />
               </div>
             )}
           </div>
