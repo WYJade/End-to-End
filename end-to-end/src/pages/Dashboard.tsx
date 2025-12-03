@@ -23,8 +23,9 @@ import { ExceptionDashboard } from '@/pages/ExceptionDashboard'
 import { InventoryCost } from '@/pages/InventoryCost'
 import { POList } from '@/pages/POList'
 import { ShipmentException } from '@/pages/ShipmentException'
+import { OrderException } from '@/pages/OrderException'
 
-type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost' | 'purchase-orders' | 'shipment-exceptions'
+type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost' | 'purchase-orders' | 'shipment-exceptions' | 'order-exceptions'
 
 export function Dashboard() {
   const [currentView, setCurrentView] = useState<ViewType>('map')
@@ -108,13 +109,13 @@ export function Dashboard() {
     setShowSalesOrdersView(false)
   }
 
-  // 处理Purchase Order点击 - 切换到POList完整视图
-  const handlePOClick = () => {
-    setCurrentView('purchase-orders')
+  // 处理Order Exception点击 - 切换到OrderException完整视图
+  const handleOrderExceptionClick = () => {
+    setCurrentView('order-exceptions')
     // 关闭所有面板
-    setShowPOView(false)
-    setShowCostView(false)
     setShowExceptionView(false)
+    setShowCostView(false)
+    setShowPOView(false)
     setShowExceptionSummaryView(false)
     setShowSalesOrderView(false)
     setShowLTLFTLView(false)
@@ -125,14 +126,14 @@ export function Dashboard() {
     setShowSalesOrdersView(false)
   }
 
-  // 处理Order Exception点击 - 切换到Exceptions完整视图
-  const handleOrderExceptionClick = () => {
-    setCurrentView('exceptions')
+  // 处理Purchase Order点击 - 切换到POList完整视图
+  const handlePOClick = () => {
+    setCurrentView('purchase-orders')
     // 关闭所有面板
-    setShowExceptionSummaryView(false)
-    setShowCostView(false)
     setShowPOView(false)
+    setShowCostView(false)
     setShowExceptionView(false)
+    setShowExceptionSummaryView(false)
     setShowSalesOrderView(false)
     setShowLTLFTLView(false)
     setShowLastMileView(false)
@@ -431,12 +432,12 @@ export function Dashboard() {
                 <button 
                   onClick={handleOrderExceptionClick}
                   className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
-                    currentView === 'exceptions' ? 'bg-blue-50 text-blue-600' : ''
+                    currentView === 'order-exceptions' ? 'bg-blue-50 text-blue-600' : ''
                   }`}
                 >
                   <AlertTriangle className="w-3.5 h-3.5 mr-2 text-red-600 flex-shrink-0" />
                   <span>Order Exception</span>
-                  <span className="ml-auto text-xs text-red-600">{getCriticalExceptions().length}</span>
+                  <span className="ml-auto text-xs text-red-600">2</span>
                 </button>
               </div>
             </div>
@@ -762,6 +763,12 @@ export function Dashboard() {
             {currentView === 'shipment-exceptions' && (
               <div className="absolute inset-0 z-30 bg-white">
                 <ShipmentException />
+              </div>
+            )}
+            
+            {currentView === 'order-exceptions' && (
+              <div className="absolute inset-0 z-30 bg-white">
+                <OrderException />
               </div>
             )}
           </div>
