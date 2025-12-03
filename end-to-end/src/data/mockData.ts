@@ -36,6 +36,18 @@ export const mockPOs: PO[] = [
       { sku: 'SKU-001', productName: 'Wireless Mouse', quantity: 3000, unitPrice: 12.5 },
       { sku: 'SKU-002', productName: 'USB Cable', quantity: 2000, unitPrice: 3.5 },
     ],
+    location: {
+      origin: {
+        coordinates: [114.0579, 22.5431],
+        locationName: 'Shenzhen Factory',
+        locationType: 'factory'
+      },
+      destination: {
+        coordinates: [-118.2437, 33.7405],
+        locationName: 'Los Angeles Port',
+        locationType: 'port'
+      }
+    }
   },
   {
     id: '2',
@@ -49,6 +61,18 @@ export const mockPOs: PO[] = [
     items: [
       { sku: 'SKU-003', productName: 'Bluetooth Speaker', quantity: 3000, unitPrice: 25.0 },
     ],
+    location: {
+      origin: {
+        coordinates: [113.2644, 23.1291],
+        locationName: 'Guangzhou Factory',
+        locationType: 'factory'
+      },
+      destination: {
+        coordinates: [-74.0060, 40.7128],
+        locationName: 'New York Port',
+        locationType: 'port'
+      }
+    }
   },
   {
     id: '3',
@@ -64,6 +88,18 @@ export const mockPOs: PO[] = [
       { sku: 'SKU-004', productName: 'Phone Case', quantity: 5000, unitPrice: 4.5 },
       { sku: 'SKU-005', productName: 'Screen Protector', quantity: 3000, unitPrice: 2.0 },
     ],
+    location: {
+      origin: {
+        coordinates: [113.7518, 23.0207],
+        locationName: 'Dongguan Factory',
+        locationType: 'factory'
+      },
+      destination: {
+        coordinates: [-87.6298, 41.8781],
+        locationName: 'Chicago Distribution Center',
+        locationType: 'distribution_center'
+      }
+    }
   },
   {
     id: '4',
@@ -77,6 +113,18 @@ export const mockPOs: PO[] = [
     items: [
       { sku: 'SKU-006', productName: 'Power Bank', quantity: 2000, unitPrice: 18.0 },
     ],
+    location: {
+      origin: {
+        coordinates: [114.0579, 22.5431],
+        locationName: 'Shenzhen Factory',
+        locationType: 'factory'
+      },
+      destination: {
+        coordinates: [121.4737, 31.2304],
+        locationName: 'Shanghai Warehouse',
+        locationType: 'warehouse'
+      }
+    }
   },
   {
     id: '5',
@@ -90,6 +138,18 @@ export const mockPOs: PO[] = [
     items: [
       { sku: 'SKU-007', productName: 'Keyboard', quantity: 4000, unitPrice: 13.0 },
     ],
+    location: {
+      origin: {
+        coordinates: [121.4737, 31.2304],
+        locationName: 'Shanghai Factory',
+        locationType: 'factory'
+      },
+      destination: {
+        coordinates: [114.1694, 22.3193],
+        locationName: 'Hong Kong Warehouse',
+        locationType: 'warehouse'
+      }
+    }
   },
 ]
 

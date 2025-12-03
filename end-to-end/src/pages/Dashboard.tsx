@@ -21,8 +21,9 @@ import { Appointments } from '@/pages/Appointments'
 import { SalesOrders } from '@/pages/SalesOrders'
 import { ExceptionDashboard } from '@/pages/ExceptionDashboard'
 import { InventoryCost } from '@/pages/InventoryCost'
+import { POList } from '@/pages/POList'
 
-type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost'
+type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost' | 'purchase-orders'
 
 export function Dashboard() {
   const [currentView, setCurrentView] = useState<ViewType>('map')
@@ -89,17 +90,21 @@ export function Dashboard() {
     setShowSalesOrdersView(false)
   }
 
-  // 处理Purchase Order点击 - 在当前地图上显示PO汇总面板
+  // 处理Purchase Order点击 - 切换到POList完整视图
   const handlePOClick = () => {
-    // 如果当前不在Map视图，先切换到Map视图
-    if (currentView !== 'map') {
-      setCurrentView('map')
-    }
-    // 唤醒PO汇总弹窗，关闭Cost和Exception弹窗
-    setShowPOView(true)
+    setCurrentView('purchase-orders')
+    // 关闭所有面板
+    setShowPOView(false)
     setShowCostView(false)
     setShowExceptionView(false)
     setShowExceptionSummaryView(false)
+    setShowSalesOrderView(false)
+    setShowLTLFTLView(false)
+    setShowLastMileView(false)
+    setShowInboundView(false)
+    setShowOutboundView(false)
+    setShowAppointmentView(false)
+    setShowSalesOrdersView(false)
   }
 
   // 处理Order Exception点击 - 切换到Exceptions完整视图
@@ -398,7 +403,7 @@ export function Dashboard() {
                 <button 
                   onClick={handlePOClick}
                   className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
-                    currentView === 'map' && showPOView ? 'bg-blue-50 text-blue-600' : ''
+                    currentView === 'purchase-orders' ? 'bg-blue-50 text-blue-600' : ''
                   }`}
                 >
                   <FileCheck className="w-3.5 h-3.5 mr-2 text-blue-600 flex-shrink-0" />
@@ -727,6 +732,12 @@ export function Dashboard() {
             {currentView === 'inventory-cost' && (
               <div className="absolute inset-0 z-30 bg-white">
                 <InventoryCost />
+              </div>
+            )}
+            
+            {currentView === 'purchase-orders' && (
+              <div className="absolute inset-0 z-30 bg-white">
+                <POList />
               </div>
             )}
           </div>

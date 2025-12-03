@@ -15,6 +15,18 @@ export interface PO {
   shipmentId?: string
   shipmentIds?: string[] // 支持多个Shipment
   totalValue: number
+  location?: {
+    origin?: {
+      coordinates: [number, number]  // [longitude, latitude]
+      locationName: string
+      locationType?: 'supplier' | 'factory' | 'warehouse'
+    }
+    destination?: {
+      coordinates: [number, number]  // [longitude, latitude]
+      locationName: string
+      locationType?: 'port' | 'warehouse' | 'distribution_center'
+    }
+  }
   // GIS位置信息
   supplierLocation?: {
     city: string
