@@ -15,7 +15,6 @@ import { ExceptionPanelSummary } from '@/components/ExceptionPanelSummary'
 import { SalesOrderPanelSummary } from '@/components/SalesOrderPanelSummary'
 import { InboundPanelSummary } from '@/components/InboundPanelSummary'
 import { OutboundPanelSummary } from '@/components/OutboundPanelSummary'
-import { LTLFTLPanelSummary } from '@/components/LTLFTLPanelSummary'
 import { LastMilePanelSummary } from '@/components/LastMilePanelSummary'
 import { Appointments } from '@/pages/Appointments'
 import { SalesOrders } from '@/pages/SalesOrders'
@@ -34,12 +33,10 @@ export function Dashboard() {
   const [showPOView, setShowPOView] = useState(false) // PO汇总视图状态
   const [showExceptionSummaryView, setShowExceptionSummaryView] = useState(false) // Exception汇总视图状态
   const [showSalesOrderView, setShowSalesOrderView] = useState(false) // Sales Order汇总视图状态
-  const [showLTLFTLView, setShowLTLFTLView] = useState(false) // LTL/FTL汇总视图状态
   const [showLastMileView, setShowLastMileView] = useState(false) // Last Mile汇总视图状态
   const [selectedPOId, setSelectedPOId] = useState<string | null>(null) // 选中的PO ID
   const [selectedExceptionId, setSelectedExceptionId] = useState<string | null>(null) // 选中的Exception ID
   const [selectedSalesOrderId, setSelectedSalesOrderId] = useState<string | null>(null) // 选中的Sales Order ID
-  const [selectedLTLFTLId, setSelectedLTLFTLId] = useState<string | null>(null) // 选中的LTL/FTL ID
   const [selectedLastMileId, setSelectedLastMileId] = useState<string | null>(null) // 选中的Last Mile ID
   const [showInboundView, setShowInboundView] = useState(false) // Inbound汇总视图状态
   const [showOutboundView, setShowOutboundView] = useState(false) // Outbound汇总视图状态
@@ -67,7 +64,6 @@ export function Dashboard() {
     setShowPOView(false)
     setShowExceptionSummaryView(false)
     setShowSalesOrderView(false)
-    setShowLTLFTLView(false)
     setShowLastMileView(false)
     setShowInboundView(false)
     setShowOutboundView(false)
@@ -84,7 +80,6 @@ export function Dashboard() {
     setShowPOView(false)
     setShowExceptionSummaryView(false)
     setShowSalesOrderView(false)
-    setShowLTLFTLView(false)
     setShowLastMileView(false)
     setShowInboundView(false)
     setShowOutboundView(false)
@@ -101,7 +96,6 @@ export function Dashboard() {
     setShowPOView(false)
     setShowExceptionSummaryView(false)
     setShowSalesOrderView(false)
-    setShowLTLFTLView(false)
     setShowLastMileView(false)
     setShowInboundView(false)
     setShowOutboundView(false)
@@ -118,7 +112,6 @@ export function Dashboard() {
     setShowPOView(false)
     setShowExceptionSummaryView(false)
     setShowSalesOrderView(false)
-    setShowLTLFTLView(false)
     setShowLastMileView(false)
     setShowInboundView(false)
     setShowOutboundView(false)
@@ -135,7 +128,6 @@ export function Dashboard() {
     setShowExceptionView(false)
     setShowExceptionSummaryView(false)
     setShowSalesOrderView(false)
-    setShowLTLFTLView(false)
     setShowLastMileView(false)
     setShowInboundView(false)
     setShowOutboundView(false)
@@ -163,21 +155,7 @@ export function Dashboard() {
     setShowAppointmentView(false)
   }
 
-  // 处理LTL/FTL点击 - 在当前地图上显示LTL/FTL汇总面板
-  const handleLTLFTLClick = () => {
-    // 如果当前不在Map视图，先切换到Map视图
-    if (currentView !== 'map') {
-      setCurrentView('map')
-    }
-    // 唤醒LTL/FTL汇总弹窗，关闭其他弹窗
-    setShowLTLFTLView(true)
-    setShowCostView(false)
-    setShowPOView(false)
-    setShowExceptionView(false)
-    setShowExceptionSummaryView(false)
-    setShowSalesOrderView(false)
-    setShowLastMileView(false)
-  }
+  // 处理LTL/FTL点击 - 导航到LTL/FTL页面（已移除，使用 Link 组件直接导航）
 
   // 处理Last Mile点击 - 在当前地图上显示Last Mile汇总面板
   const handleLastMileClick = () => {
@@ -210,7 +188,6 @@ export function Dashboard() {
     setShowExceptionView(false)
     setShowExceptionSummaryView(false)
     setShowSalesOrderView(false)
-    setShowLTLFTLView(false)
     setShowLastMileView(false)
     setShowOutboundView(false)
   }
@@ -228,7 +205,6 @@ export function Dashboard() {
     setShowExceptionView(false)
     setShowExceptionSummaryView(false)
     setShowSalesOrderView(false)
-    setShowLTLFTLView(false)
     setShowLastMileView(false)
     setShowInboundView(false)
     setShowAppointmentView(false)
@@ -247,7 +223,6 @@ export function Dashboard() {
     setShowExceptionView(false)
     setShowExceptionSummaryView(false)
     setShowSalesOrderView(false)
-    setShowLTLFTLView(false)
     setShowLastMileView(false)
     setShowInboundView(false)
     setShowOutboundView(false)
@@ -538,16 +513,14 @@ export function Dashboard() {
                 <h3 className="text-sm font-semibold text-gray-900">Outbound Tracking</h3>
               </div>
               <div className="space-y-1">
-                <button 
-                  onClick={handleLTLFTLClick}
-                  className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
-                    currentView === 'map' && showLTLFTLView ? 'bg-blue-50 text-blue-600' : ''
-                  }`}
+                <Link 
+                  to="/outbound/ltl-ftl"
+                  className="w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors"
                 >
                   <Truck className="w-3.5 h-3.5 mr-2 text-blue-600 flex-shrink-0" />
                   <span>LTL/FTL</span>
                   <span className="ml-auto text-xs text-gray-500">3</span>
-                </button>
+                </Link>
                 <button 
                   onClick={handleLastMileClick}
                   className={`w-full flex items-center text-xs text-gray-700 hover:text-green-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
@@ -613,10 +586,6 @@ export function Dashboard() {
                   onSalesOrderViewChange={setShowSalesOrderView}
                   incomingSalesOrderId={selectedSalesOrderId}
                   onSalesOrderSelect={setSelectedSalesOrderId}
-                  showLTLFTLView={showLTLFTLView}
-                  onLTLFTLViewChange={setShowLTLFTLView}
-                  incomingLTLFTLId={selectedLTLFTLId}
-                  onLTLFTLSelect={setSelectedLTLFTLId}
                   showLastMileView={showLastMileView}
                   onLastMileViewChange={setShowLastMileView}
                   incomingLastMileId={selectedLastMileId}
@@ -662,18 +631,6 @@ export function Dashboard() {
                       onClose={() => setShowSalesOrderView(false)}
                       onSalesOrderSelect={(orderId) => {
                         setSelectedSalesOrderId(orderId)
-                      }}
-                    />
-                  </div>
-                )}
-
-                {/* LTL/FTL Summary Panel - Right Top Corner */}
-                {showLTLFTLView && (
-                  <div className="absolute top-4 right-4 z-20">
-                    <LTLFTLPanelSummary 
-                      onClose={() => setShowLTLFTLView(false)}
-                      onShipmentSelect={(shipmentId) => {
-                        setSelectedLTLFTLId(shipmentId)
                       }}
                     />
                   </div>
