@@ -1,8 +1,9 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { Card, CardContent, CardHeader } from '@/components/ui/Card'
-import { Package, ExternalLink, TrendingUp, MapPin, Search, X } from 'lucide-react'
-import type { PO } from '@/types'
+import { Package, ExternalLink, TrendingUp, MapPin, Search, X, Ship, Container } from 'lucide-react'
+import type { PO, Shipment } from '@/types'
+import { mockShipments } from '@/data/mockData'
 
 interface POListViewProps {
   pos: PO[]
@@ -30,6 +31,12 @@ export function POListView({
   onSearchChange,
   stats,
 }: POListViewProps) {
+  
+  // 获取关联的 Shipment 数据
+  const getRelatedShipment = (po: PO): Shipment | undefined => {
+    if (!po.shipmentId) return undefined
+    return mockShipments.find(ship => ship.id === po.shipmentId)
+  }
   
   // 获取状态颜色
   const getStatusColor = (status: string) => {
@@ -251,19 +258,84 @@ export function POListView({
                     </div>
                   </div>
 
-                  {/* Shipment Link */}
-                  {po.shipmentId && (
-                    <div className="mt-4 pt-4 border-t border-gray-200">
-                      <Link 
-                        to={`/shipments/${po.shipmentId.replace('ship-', '')}`}
-                        className="text-sm text-blue-600 hover:text-blue-800 flex items-center space-x-1"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <span>View Shipment</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </Link>
-                    </div>
-                  )}
+                  {/* Shipment Info */}
+                  {(() => {
+                    const shipment = getRelatedShipment(po)
+                    if (!shipment) return null
+                    
+                    return (
+                      <div className="mt-4 pt-4 border-t border-gray-200">
+                        <div className="flex items-center justify-between mb-3">
+                          <p className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                            <Ship className="w-4 h-4 text-blue-600" />
+                            Shipment Details
+                          </p>
+                          <Link 
+                            to={`/shipments/${po.shipmentId?.replace('ship-', '')}`}
+                            className="text-xs text-blue-600 hover:text-blue-800 flex items-center gap-1"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <span>View Full</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </Link>
+                        </div>
+                        
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                          <div className="bg-blue-50 p-3 rounded">
+                            <p className="text-xs text-gray-600 mb-1">Shipment #</p>
+                            <p className="text-sm font-semibold text-blue-600">{shipment.shipmentNumber}</p>
+                          </div>
+                          
+                          <div className="bg-gray-50 p-3 rounded">
+                            <p className="text-xs text-gray-600 mb-1 flex items-center gap-1">
+                              <Container className="w-3 h-3" />
+                              Container
+                            </p>
+                            <p className="text-sm font-semibold text-gray-900">{shipment.containerNo}</p>
+                          </div>
+                          
+                          <div className="bg-gray-50 p-3 rounded">
+                            <p className="text-xs text-gray-600 mb-1">Status</p>
+                            <p className="text-sm font-semibold text-cyan-600">{shipment.currentStatus}</p>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3 mt-3">
+                          <div className="bg-gray-50 p-3 rounded">
+                            <p className="text-xs text-gray-600 mb-1">Vessel</p>
+                            <p className="text-sm font-medium text-gray-900 truncate" title={shipment.vessel}>
+                              {shipment.vessel}
+                            </p>
+                          </div>
+                          <div className="bg-gray-50 p-3 rounded">
+                            <p className="text-xs text-gray-600 mb-1">Voyage</p>
+                            <p className="text-sm font-medium text-gray-900">{shipment.voyage}</p>
+                          </div>
+                        </div>
+
+                        <div className="mt-3 bg-gray-50 p-3 rounded">
+                          <p className="text-xs text-gray-600 mb-1">Route</p>
+                          <p className="text-sm font-medium text-gray-900">
+                            {shipment.route.origin} → {shipment.route.destination}
+                          </p>
+                          <div className="flex items-center gap-4 mt-2 text-xs text-gray-600">
+                            <div>
+                              <span className="font-medium">ETD:</span> {new Date(shipment.route.etd).toLocaleDateString()}
+                            </div>
+                            <div>
+                              <span className="font-medium">ETA:</span> {new Date(shipment.route.eta).toLocaleDateString()}
+                            </div>
+                          </div>
+                        </div>
+
+                        {shipment.blNo && (
+                          <div className="mt-3 text-xs text-gray-600">
+                            <span className="font-medium">B/L No:</span> {shipment.blNo}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })()}
                 </CardContent>
               </Card>
             )

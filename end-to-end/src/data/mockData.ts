@@ -57,6 +57,7 @@ export const mockPOs: PO[] = [
     status: 'Confirmed',
     eta: '2024-12-20',
     createdAt: '2024-11-05',
+    shipmentId: 'ship-002',
     totalValue: 75000,
     items: [
       { sku: 'SKU-003', productName: 'Bluetooth Speaker', quantity: 3000, unitPrice: 25.0 },

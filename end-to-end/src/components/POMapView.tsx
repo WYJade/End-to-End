@@ -1,8 +1,9 @@
 import React from 'react'
 import { ComposableMap, Geographies, Geography, Marker, ZoomableGroup, Line } from 'react-simple-maps'
 import { Card, CardContent } from '@/components/ui/Card'
-import { Package, MapPin, TrendingUp, AlertCircle, Search, X } from 'lucide-react'
-import type { PO } from '@/types'
+import { Package, MapPin, TrendingUp, AlertCircle, Search, X, Ship, Container, Building2 } from 'lucide-react'
+import type { PO, Shipment } from '@/types'
+import { mockShipments } from '@/data/mockData'
 
 const geoUrl = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'
 
@@ -33,6 +34,14 @@ export function POMapView({
   stats,
 }: POMapViewProps) {
   const selectedPO = pos.find(po => po.id === selectedPOId)
+  
+  // 获取关联的 Shipment 数据
+  const getRelatedShipment = (po: PO): Shipment | undefined => {
+    if (!po.shipmentId) return undefined
+    return mockShipments.find(ship => ship.id === po.shipmentId)
+  }
+  
+  const relatedShipment = selectedPO ? getRelatedShipment(selectedPO) : undefined
 
   // 获取状态颜色
   const getStatusColor = (status: string) => {
@@ -354,10 +363,147 @@ export function POMapView({
                   </div>
                 </div>
               )}
+
+              {/* Related Shipment Info */}
+              {relatedShipment && (
+                <div className="pt-3 border-t border-gray-200">
+                  <p className="text-xs font-semibold text-gray-700 mb-2 flex items-center gap-1">
+                    <Ship className="w-3 h-3" />
+                    Shipment Details
+                  </p>
+                  <div className="space-y-2">
+                    <div className="bg-blue-50 p-2 rounded">
+                      <div className="flex items-center justify-between text-xs mb-1">
+                        <span className="text-gray-600">Shipment #</span>
+                        <span className="font-semibold text-blue-600">{relatedShipment.shipmentNumber}</span>
+                      </div>
+                      <div className="flex items-center gap-1 text-xs text-gray-600">
+                        <Container className="w-3 h-3" />
+                        <span>{relatedShipment.containerNo}</span>
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div>
+                        <p className="text-gray-600">Vessel</p>
+                        <p className="font-medium text-gray-900 truncate" title={relatedShipment.vessel}>
+                          {relatedShipment.vessel}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-gray-600">Voyage</p>
+                        <p className="font-medium text-gray-900">{relatedShipment.voyage}</p>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 p-2 rounded">
+                      <p className="text-xs text-gray-600 mb-1">Status</p>
+                      <p className="text-xs font-semibold text-cyan-600">{relatedShipment.currentStatus}</p>
+                    </div>
+
+                    <div className="text-xs">
+                      <p className="text-gray-600">ETD - ETA</p>
+                      <p className="font-medium text-gray-900">
+                        {new Date(relatedShipment.route.etd).toLocaleDateString()} - {new Date(relatedShipment.route.eta).toLocaleDateString()}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
       )}
+
+      {/* PO List Panel - Bottom */}
+      <div className="absolute bottom-4 left-4 right-4 z-10 max-h-48">
+        <Card className="bg-white/95 backdrop-blur-sm shadow-lg">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                <Package className="w-4 h-4 text-blue-600" />
+                Purchase Orders ({pos.length})
+              </h3>
+              {searchQuery && (
+                <span className="text-xs text-gray-600">
+                  Filtered: {pos.length} of {stats.totalPOs}
+                </span>
+              )}
+            </div>
+            
+            <div className="overflow-x-auto">
+              <div className="flex gap-3">
+                {pos.length === 0 ? (
+                  <div className="w-full text-center py-4 text-sm text-gray-500">
+                    No POs found
+                  </div>
+                ) : (
+                  pos.map((po) => {
+                    const isSelected = po.id === selectedPOId
+                    const statusColor = getStatusColor(po.status)
+                    const shipment = getRelatedShipment(po)
+                    
+                    return (
+                      <div
+                        key={po.id}
+                        onClick={() => onPOSelect(po.id)}
+                        className={`flex-shrink-0 w-64 p-3 rounded-lg border-2 cursor-pointer transition-all ${
+                          isSelected 
+                            ? 'border-blue-500 bg-blue-50' 
+                            : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between mb-2">
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-bold text-gray-900 truncate">{po.poNumber}</p>
+                            <p className="text-xs text-gray-600 truncate">{po.supplier}</p>
+                          </div>
+                          <span 
+                            className="px-2 py-0.5 text-xs font-semibold rounded-full flex-shrink-0 ml-2"
+                            style={{ 
+                              backgroundColor: `${statusColor}20`,
+                              color: statusColor
+                            }}
+                          >
+                            {po.status}
+                          </span>
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-2 text-xs mb-2">
+                          <div>
+                            <p className="text-gray-600">Value</p>
+                            <p className="font-semibold text-green-600">${(po.totalValue / 1000).toFixed(1)}K</p>
+                          </div>
+                          <div>
+                            <p className="text-gray-600">Qty</p>
+                            <p className="font-semibold text-gray-900">{po.quantity.toLocaleString()}</p>
+                          </div>
+                        </div>
+
+                        {shipment && (
+                          <div className="pt-2 border-t border-gray-200">
+                            <div className="flex items-center gap-1 text-xs text-gray-600">
+                              <Container className="w-3 h-3" />
+                              <span className="truncate">{shipment.containerNo}</span>
+                            </div>
+                          </div>
+                        )}
+
+                        {po.location?.destination && (
+                          <div className="mt-2 flex items-center gap-1 text-xs text-gray-500">
+                            <MapPin className="w-3 h-3 flex-shrink-0" />
+                            <span className="truncate">{po.location.destination.locationName}</span>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })
+                )}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   )
 }
