@@ -88,6 +88,11 @@ export interface ExceptionRecord {
   notes?: string[]
   createdAt: string
   updatedAt: string
+  location?: {
+    coordinates: [number, number]  // [longitude, latitude]
+    locationName: string
+    locationType?: 'port' | 'warehouse' | 'customs' | 'vendor' | 'customer'
+  }
 }
 
 // ==================== Marketplace Models ====================

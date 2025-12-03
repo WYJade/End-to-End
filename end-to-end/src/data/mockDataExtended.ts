@@ -237,6 +237,11 @@ export const mockExceptions: ExceptionRecord[] = [
     notes: ['Notified customer', 'Checking alternative vessels'],
     createdAt: '2024-11-15T10:00:00Z',
     updatedAt: '2024-11-16T14:30:00Z',
+    location: {
+      coordinates: [121.4737, 31.2304],  // Shanghai, China
+      locationName: 'Shanghai Port',
+      locationType: 'port'
+    }
   },
   {
     exceptionId: 'exc-002',
@@ -258,6 +263,11 @@ export const mockExceptions: ExceptionRecord[] = [
     notes: ['Trucker arranged', 'Pickup scheduled for today'],
     createdAt: '2024-11-16T08:00:00Z',
     updatedAt: '2024-11-17T09:00:00Z',
+    location: {
+      coordinates: [-118.2437, 33.7405],  // Los Angeles, USA
+      locationName: 'Los Angeles Port',
+      locationType: 'port'
+    }
   },
   {
     exceptionId: 'exc-003',
@@ -280,6 +290,11 @@ export const mockExceptions: ExceptionRecord[] = [
     notes: ['Emergency PO requested', 'Air freight option evaluated'],
     createdAt: '2024-11-17T00:00:00Z',
     updatedAt: '2024-11-17T09:00:00Z',
+    location: {
+      coordinates: [-122.0301, 37.3382],  // San Jose, USA (FBA Warehouse)
+      locationName: 'Amazon FBA SJC3',
+      locationType: 'warehouse'
+    }
   },
   {
     exceptionId: 'exc-004',
@@ -302,6 +317,11 @@ export const mockExceptions: ExceptionRecord[] = [
     notes: ['Document requested from supplier', 'Supplier confirmed will send today'],
     createdAt: '2024-11-14T12:00:00Z',
     updatedAt: '2024-11-16T15:00:00Z',
+    location: {
+      coordinates: [103.8198, 1.3521],  // Singapore
+      locationName: 'Singapore Customs',
+      locationType: 'customs'
+    }
   },
   {
     exceptionId: 'exc-005',
@@ -324,6 +344,11 @@ export const mockExceptions: ExceptionRecord[] = [
     notes: ['Alternative supplier contacted', 'Monitoring daily'],
     createdAt: '2024-11-12T14:00:00Z',
     updatedAt: '2024-11-15T10:00:00Z',
+    location: {
+      coordinates: [114.0579, 22.5431],  // Shenzhen, China (Vendor)
+      locationName: 'Shenzhen Vendor Factory',
+      locationType: 'vendor'
+    }
   },
   {
     exceptionId: 'exc-006',
@@ -346,6 +371,118 @@ export const mockExceptions: ExceptionRecord[] = [
     notes: ['New appointment confirmed', 'Resolved ahead of schedule'],
     createdAt: '2024-11-15T16:00:00Z',
     updatedAt: '2024-11-18T10:00:00Z',
+    location: {
+      coordinates: [-87.7501, 41.8781],  // Chicago, USA (Warehouse)
+      locationName: 'Chicago Distribution Center',
+      locationType: 'warehouse'
+    }
+  },
+  // 添加更多全球各地的异常数据
+  {
+    exceptionId: 'exc-007',
+    exceptionType: 'CUSTOMS_DELAY',
+    severity: 'High',
+    referenceType: 'SHIPMENT',
+    referenceId: 'ship-007',
+    title: 'Customs Inspection Required',
+    description: 'Random customs inspection selected for container TCLU7890123',
+    detectedAt: '2024-11-18T09:00:00Z',
+    expectedResolutionDate: '2024-11-21',
+    status: 'Open',
+    impact: {
+      impactType: 'ETA',
+      estimatedDelay: 3,
+      estimatedCost: 300,
+      affectedSKUs: ['SKU-011', 'SKU-012'],
+    },
+    assignedTo: 'customs-team',
+    notes: ['Inspection scheduled for tomorrow', 'Documents prepared'],
+    createdAt: '2024-11-18T09:00:00Z',
+    updatedAt: '2024-11-18T14:00:00Z',
+    location: {
+      coordinates: [-0.1276, 51.5074],  // London, UK
+      locationName: 'London Gateway Port',
+      locationType: 'customs'
+    }
+  },
+  {
+    exceptionId: 'exc-008',
+    exceptionType: 'DEMURRAGE_RISK',
+    severity: 'Critical',
+    referenceType: 'CONTAINER',
+    referenceId: 'MSCU8901234',
+    title: 'Demurrage Charges Imminent',
+    description: 'Container free days expiring in 12 hours, demurrage $800/day',
+    detectedAt: '2024-11-19T06:00:00Z',
+    expectedResolutionDate: '2024-11-19',
+    status: 'In_Progress',
+    impact: {
+      impactType: 'Cost',
+      estimatedCost: 1600,
+      affectedSKUs: ['SKU-015', 'SKU-016'],
+    },
+    assignedTo: 'logistics-urgent',
+    notes: ['Emergency pickup arranged', 'Trucker en route'],
+    createdAt: '2024-11-19T06:00:00Z',
+    updatedAt: '2024-11-19T08:30:00Z',
+    location: {
+      coordinates: [4.4777, 51.9225],  // Rotterdam, Netherlands
+      locationName: 'Rotterdam Port',
+      locationType: 'port'
+    }
+  },
+  {
+    exceptionId: 'exc-009',
+    exceptionType: 'ETA_DELAY',
+    severity: 'Medium',
+    referenceType: 'SHIPMENT',
+    referenceId: 'ship-009',
+    title: 'Weather Delay - Typhoon',
+    description: 'Vessel delayed by typhoon in Pacific, estimated 4 days delay',
+    detectedAt: '2024-11-17T12:00:00Z',
+    expectedResolutionDate: '2024-11-24',
+    status: 'Open',
+    impact: {
+      impactType: 'ETA',
+      estimatedDelay: 4,
+      affectedSKUs: ['SKU-020', 'SKU-021'],
+      stockOutRisk: 45,
+    },
+    assignedTo: 'ops-team',
+    notes: ['Monitoring weather updates', 'Customer notified'],
+    createdAt: '2024-11-17T12:00:00Z',
+    updatedAt: '2024-11-18T09:00:00Z',
+    location: {
+      coordinates: [139.6917, 35.6895],  // Tokyo, Japan
+      locationName: 'Tokyo Port',
+      locationType: 'port'
+    }
+  },
+  {
+    exceptionId: 'exc-010',
+    exceptionType: 'STOCK_OUT_RISK',
+    severity: 'High',
+    referenceType: 'SKU',
+    referenceId: 'SKU-025',
+    title: 'Low Stock Alert - Wireless Charger',
+    description: 'SKU-025 stock critically low, only 5 days coverage remaining',
+    detectedAt: '2024-11-19T00:00:00Z',
+    expectedResolutionDate: '2024-11-22',
+    status: 'In_Progress',
+    impact: {
+      impactType: 'Stock',
+      affectedSKUs: ['SKU-025'],
+      stockOutRisk: 85,
+    },
+    assignedTo: 'replenishment-team',
+    notes: ['Expedited shipping requested', 'Air freight quoted'],
+    createdAt: '2024-11-19T00:00:00Z',
+    updatedAt: '2024-11-19T10:00:00Z',
+    location: {
+      coordinates: [-74.0060, 40.7128],  // New York, USA
+      locationName: 'Amazon JFK8 Warehouse',
+      locationType: 'warehouse'
+    }
   },
 ]
 

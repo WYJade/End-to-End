@@ -5,7 +5,8 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  Truck
+  Truck,
+  AlertTriangle
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -21,6 +22,7 @@ interface NavigationItem {
 
 const navigation: NavigationItem[] = [
   { name: 'End to End', href: '/', icon: Truck },
+  { name: 'Exceptions', href: '/exceptions', icon: AlertTriangle },
 ]
 
 export function Layout({ children }: LayoutProps) {

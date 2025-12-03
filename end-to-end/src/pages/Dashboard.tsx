@@ -19,8 +19,9 @@ import { LTLFTLPanelSummary } from '@/components/LTLFTLPanelSummary'
 import { LastMilePanelSummary } from '@/components/LastMilePanelSummary'
 import { Appointments } from '@/pages/Appointments'
 import { SalesOrders } from '@/pages/SalesOrders'
+import { ExceptionDashboard } from '@/pages/ExceptionDashboard'
 
-type ViewType = 'map' | 'location' | 'milestones'
+type ViewType = 'map' | 'location' | 'milestones' | 'exceptions'
 
 export function Dashboard() {
   const [currentView, setCurrentView] = useState<ViewType>('map')
@@ -64,16 +65,21 @@ export function Dashboard() {
     setShowExceptionView(false)
   }
 
-  // 处理Exception点击 - 在当前地图上显示异常面板
+  // 处理Exception点击 - 切换到Exceptions完整视图
   const handleExceptionClick = () => {
-    // 如果当前不在Map视图，先切换到Map视图
-    if (currentView !== 'map') {
-      setCurrentView('map')
-    }
-    // 唤醒Exception弹窗，关闭Cost和PO弹窗
-    setShowExceptionView(true)
+    setCurrentView('exceptions')
+    // 关闭所有面板
+    setShowExceptionView(false)
     setShowCostView(false)
     setShowPOView(false)
+    setShowExceptionSummaryView(false)
+    setShowSalesOrderView(false)
+    setShowLTLFTLView(false)
+    setShowLastMileView(false)
+    setShowInboundView(false)
+    setShowOutboundView(false)
+    setShowAppointmentView(false)
+    setShowSalesOrdersView(false)
   }
 
   // 处理Purchase Order点击 - 在当前地图上显示PO汇总面板
@@ -89,18 +95,21 @@ export function Dashboard() {
     setShowExceptionSummaryView(false)
   }
 
-  // 处理Order Exception点击 - 在当前地图上显示Exception汇总面板
+  // 处理Order Exception点击 - 切换到Exceptions完整视图
   const handleOrderExceptionClick = () => {
-    // 如果当前不在Map视图，先切换到Map视图
-    if (currentView !== 'map') {
-      setCurrentView('map')
-    }
-    // 唤醒Exception汇总弹窗，关闭Cost和PO弹窗
-    setShowExceptionSummaryView(true)
+    setCurrentView('exceptions')
+    // 关闭所有面板
+    setShowExceptionSummaryView(false)
     setShowCostView(false)
     setShowPOView(false)
     setShowExceptionView(false)
     setShowSalesOrderView(false)
+    setShowLTLFTLView(false)
+    setShowLastMileView(false)
+    setShowInboundView(false)
+    setShowOutboundView(false)
+    setShowAppointmentView(false)
+    setShowSalesOrdersView(false)
   }
 
   // 处理Sales Order点击 - 显示Sales Orders页面（Map/List模式）
@@ -347,7 +356,7 @@ export function Dashboard() {
                 <button 
                   onClick={handleExceptionClick}
                   className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
-                    currentView === 'location' && showExceptionView ? 'bg-blue-50 text-blue-600' : ''
+                    currentView === 'exceptions' ? 'bg-blue-50 text-blue-600' : ''
                   }`}
                 >
                   <AlertTriangle className="w-3.5 h-3.5 mr-2 text-red-600 flex-shrink-0" />
@@ -392,7 +401,7 @@ export function Dashboard() {
                 <button 
                   onClick={handleOrderExceptionClick}
                   className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
-                    currentView === 'map' && showExceptionSummaryView ? 'bg-blue-50 text-blue-600' : ''
+                    currentView === 'exceptions' ? 'bg-blue-50 text-blue-600' : ''
                   }`}
                 >
                   <AlertTriangle className="w-3.5 h-3.5 mr-2 text-red-600 flex-shrink-0" />
@@ -417,7 +426,7 @@ export function Dashboard() {
                 <Link to="/warehouse" className="flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors">
                   <Truck className="w-3.5 h-3.5 mr-2 text-cyan-600 flex-shrink-0" />
                   <span>Drayage</span>
-                  <span className="ml-auto text-xs text-gray-500">{mockDrayageData.totalDrayages}</span>
+                  <span className="ml-auto text-xs text-gray-500">{mockDrayageData.drayageInProgress}</span>
                 </Link>
               </div>
             </div>
@@ -439,11 +448,16 @@ export function Dashboard() {
                   <span>Customs Release Status</span>
                   <span className="ml-auto text-xs text-gray-500">{mockCustomsData.customsInProgress}</span>
                 </Link>
-                <Link to="/exceptions" className="flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors">
+                <button 
+                  onClick={handleExceptionClick}
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
+                    currentView === 'exceptions' ? 'bg-blue-50 text-blue-600' : ''
+                  }`}
+                >
                   <AlertTriangle className="w-3.5 h-3.5 mr-2 text-orange-600 flex-shrink-0" />
                   <span>Customs Exceptions</span>
                   <span className="ml-auto text-xs text-orange-600">1</span>
-                </Link>
+                </button>
               </div>
             </div>
 
@@ -696,6 +710,12 @@ export function Dashboard() {
             )}
             
             {currentView === 'milestones' && <MilestonesView />}
+            
+            {currentView === 'exceptions' && (
+              <div className="absolute inset-0 z-30 bg-white">
+                <ExceptionDashboard />
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
