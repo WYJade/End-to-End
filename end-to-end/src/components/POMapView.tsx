@@ -1,7 +1,7 @@
 import React from 'react'
 import { ComposableMap, Geographies, Geography, Marker, ZoomableGroup, Line } from 'react-simple-maps'
 import { Card, CardContent } from '@/components/ui/Card'
-import { Package, MapPin, TrendingUp, AlertCircle } from 'lucide-react'
+import { Package, MapPin, TrendingUp, AlertCircle, Search, X } from 'lucide-react'
 import type { PO } from '@/types'
 
 const geoUrl = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'
@@ -12,6 +12,8 @@ interface POMapViewProps {
   onPOSelect: (id: string | null) => void
   filterStatus: string
   onFilterStatusChange: (status: string) => void
+  searchQuery: string
+  onSearchChange: (query: string) => void
   stats: {
     totalPOs: number
     totalValue: number
@@ -26,6 +28,8 @@ export function POMapView({
   onPOSelect,
   filterStatus,
   onFilterStatusChange,
+  searchQuery,
+  onSearchChange,
   stats,
 }: POMapViewProps) {
   const selectedPO = pos.find(po => po.id === selectedPOId)
@@ -48,6 +52,35 @@ export function POMapView({
 
   return (
     <div className="relative h-full w-full">
+      {/* Search Bar - Top Center */}
+      <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-10 w-96">
+        <div className="bg-white/95 backdrop-blur-sm rounded-lg shadow-lg p-3">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Search by PO Number or Supplier..."
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              className="w-full pl-10 pr-10 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => onSearchChange('')}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+          {searchQuery && (
+            <div className="mt-2 text-xs text-gray-600">
+              Found {pos.length} PO{pos.length !== 1 ? 's' : ''}
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* Map Component */}
       <ComposableMap
         projection="geoMercator"

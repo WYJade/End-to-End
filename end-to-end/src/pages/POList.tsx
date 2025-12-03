@@ -11,12 +11,28 @@ export function POList() {
   
   const [filterStatus, setFilterStatus] = useState<string>('all')
   const [selectedPOId, setSelectedPOId] = useState<string | null>(null)
+  const [searchQuery, setSearchQuery] = useState<string>('')
 
-  // 过滤后的 POs
+  // 过滤后的 POs（状态 + 搜索）
   const filteredPOs = useMemo(() => {
-    if (filterStatus === 'all') return mockPOs
-    return mockPOs.filter(po => po.status === filterStatus)
-  }, [filterStatus])
+    let result = mockPOs
+
+    // 状态过滤
+    if (filterStatus !== 'all') {
+      result = result.filter(po => po.status === filterStatus)
+    }
+
+    // 搜索过滤
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase()
+      result = result.filter(po => 
+        po.poNumber.toLowerCase().includes(query) ||
+        po.supplier.toLowerCase().includes(query)
+      )
+    }
+
+    return result
+  }, [filterStatus, searchQuery])
 
   // 统计数据
   const stats = useMemo(() => {
@@ -55,6 +71,8 @@ export function POList() {
             onPOSelect={setSelectedPOId}
             filterStatus={filterStatus}
             onFilterStatusChange={setFilterStatus}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
             stats={stats}
           />
         )}
@@ -66,6 +84,8 @@ export function POList() {
             onPOSelect={setSelectedPOId}
             filterStatus={filterStatus}
             onFilterStatusChange={setFilterStatus}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
             stats={stats}
           />
         )}

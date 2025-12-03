@@ -1,7 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { Card, CardContent, CardHeader } from '@/components/ui/Card'
-import { Package, ExternalLink, TrendingUp, MapPin } from 'lucide-react'
+import { Package, ExternalLink, TrendingUp, MapPin, Search, X } from 'lucide-react'
 import type { PO } from '@/types'
 
 interface POListViewProps {
@@ -10,6 +10,8 @@ interface POListViewProps {
   onPOSelect: (id: string | null) => void
   filterStatus: string
   onFilterStatusChange: (status: string) => void
+  searchQuery: string
+  onSearchChange: (query: string) => void
   stats: {
     totalPOs: number
     totalValue: number
@@ -24,6 +26,8 @@ export function POListView({
   onPOSelect,
   filterStatus,
   onFilterStatusChange,
+  searchQuery,
+  onSearchChange,
   stats,
 }: POListViewProps) {
   
@@ -97,6 +101,28 @@ export function POListView({
               </div>
             </CardContent>
           </Card>
+        </div>
+
+        {/* Search Bar */}
+        <div className="mb-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Search by PO Number or Supplier..."
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              className="w-full pl-10 pr-10 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => onSearchChange('')}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Status Filter Buttons */}
