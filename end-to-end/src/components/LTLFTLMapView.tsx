@@ -1,147 +1,100 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { ComposableMap, Geographies, Geography, Marker, ZoomableGroup, Line } from 'react-simple-maps'
-import { Truck, Package } from 'lucide-react'
-import type { LTLFTLShipment, OutboundShipmentStatus } from '@/types/outbound'
-import { LTLFTLPanel } from './LTLFTLPanel'
+import { Card, CardContent } from '@/components/ui/Card'
+import { Truck, MapPin, Package, Search, X, TrendingUp, Clock } from 'lucide-react'
+import type { LTLFTLShipment } from '@/types/outbound'
 
 const geoUrl = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'
 
 interface LTLFTLMapViewProps {
   shipments: LTLFTLShipment[]
-  selectedShipment: LTLFTLShipment | null
-  onShipmentSelect: (shipment: LTLFTLShipment | null) => void
+  selectedShipmentId?: string
+  onShipmentSelect: (id: string | null) => void
   filterType: 'all' | 'LTL' | 'FTL'
   onFilterTypeChange: (type: 'all' | 'LTL' | 'FTL') => void
-  filterStatus: 'all' | OutboundShipmentStatus
-  onFilterStatusChange: (status: 'all' | OutboundShipmentStatus) => void
+  filterStatus: string
+  onFilterStatusChange: (status: string) => void
+  searchQuery: string
+  onSearchChange: (query: string) => void
   stats: {
     total: number
-    ltl: number
-    ftl: number
-    inTransit: number
-    atHub: number
-    delivered: number
+    byType: Record<string, number>
+    byStatus: Record<string, number>
   }
-}
-
-// 获取状态对应的颜色
-const getStatusColor = (status: OutboundShipmentStatus): string => {
-  const colorMap: Record<OutboundShipmentStatus, string> = {
-    'Pending': '#9CA3AF',
-    'In Transit': '#F59E0B',
-    'At Hub': '#3B82F6',
-    'Out for Delivery': '#FCD34D',
-    'Delivered': '#10B981',
-    'Exception': '#EF4444',
-  }
-  return colorMap[status] || '#9CA3AF'
-}
-
-// 获取运输类型颜色
-const getTypeColor = (type: 'LTL' | 'FTL'): string => {
-  return type === 'LTL' ? '#3B82F6' : '#1e40af'
 }
 
 export function LTLFTLMapView({
   shipments,
-  selectedShipment,
+  selectedShipmentId,
   onShipmentSelect,
   filterType,
   onFilterTypeChange,
   filterStatus,
   onFilterStatusChange,
+  searchQuery,
+  onSearchChange,
   stats,
 }: LTLFTLMapViewProps) {
-  const [tooltipContent, setTooltipContent] = useState('')
+  const selectedShipment = shipments.find(s => s.id === selectedShipmentId)
+
+  // 获取状态颜色
+  const getStatusColor = (status: string) => {
+    const colors: Record<string, string> = {
+      'Preparing': '#9ca3af',
+      'In Transit': '#3b82f6',
+      'At Hub': '#8b5cf6',
+      'Out for Delivery': '#06b6d4',
+      'Delivered': '#22c55e',
+      'Delayed': '#ef4444',
+      'Exception': '#f97316',
+    }
+    return colors[status] || '#6b7280'
+  }
+
+  // 获取类型颜色
+  const getTypeColor = (type: string) => {
+    return type === 'FTL' ? '#10b981' : '#3b82f6'
+  }
 
   return (
-    <div className="flex-1 relative bg-gradient-to-br from-blue-50 to-slate-100">
-      {/* Top Title */}
-      <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-20">
-        <div className="bg-white/90 backdrop-blur-sm px-6 py-3 rounded-lg shadow-lg">
-          <h2 className="text-xl font-bold text-gray-900">LTL/FTL Shipments</h2>
-          <p className="text-sm text-gray-600 mt-1">
-            {shipments.length} of {stats.total} shipments
-          </p>
+    <div className="relative h-full w-full">
+      {/* Search Bar - Top Center */}
+      <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-10 w-96">
+        <div className="bg-white/95 backdrop-blur-sm rounded-lg shadow-lg p-3">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Search by Shipment Number, PRO, or Carrier..."
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              className="w-full pl-10 pr-10 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => onSearchChange('')}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+          {searchQuery && (
+            <div className="mt-2 text-xs text-gray-600">
+              Found {shipments.length} shipment{shipments.length !== 1 ? 's' : ''}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Type Filter Buttons - Top Right */}
-      <div className="absolute top-4 right-4 z-10 flex gap-2">
-        <button
-          onClick={() => onFilterTypeChange(filterType === 'LTL' ? 'all' : 'LTL')}
-          className={`flex items-center gap-2 px-3 py-2 rounded-lg shadow-md transition-all ${
-            filterType === 'LTL' 
-              ? 'bg-blue-600 text-white' 
-              : 'bg-white text-gray-700 hover:bg-gray-50'
-          }`}
-        >
-          <Truck className="w-4 h-4" />
-          <span className="text-sm font-medium">LTL</span>
-          <span className="text-xs opacity-75">{stats.ltl}</span>
-        </button>
-        <button
-          onClick={() => onFilterTypeChange(filterType === 'FTL' ? 'all' : 'FTL')}
-          className={`flex items-center gap-2 px-3 py-2 rounded-lg shadow-md transition-all ${
-            filterType === 'FTL' 
-              ? 'bg-blue-800 text-white' 
-              : 'bg-white text-gray-700 hover:bg-gray-50'
-          }`}
-        >
-          <Package className="w-4 h-4" />
-          <span className="text-sm font-medium">FTL</span>
-          <span className="text-xs opacity-75">{stats.ftl}</span>
-        </button>
-      </div>
-
-      {/* Status Filter Buttons - Bottom Right (above Legend) */}
-      <div className="absolute bottom-60 right-4 z-10 flex flex-col gap-2">
-        <button
-          onClick={() => onFilterStatusChange(filterStatus === 'In Transit' ? 'all' : 'In Transit')}
-          className={`flex items-center gap-2 px-3 py-2 rounded-lg shadow-md transition-all ${
-            filterStatus === 'In Transit' 
-              ? 'bg-orange-500 text-white' 
-              : 'bg-white text-gray-700 hover:bg-gray-50'
-          }`}
-        >
-          <div className="w-3 h-3 rounded-full bg-orange-500" />
-          <span className="text-sm font-medium">In Transit</span>
-          <span className="text-xs opacity-75">{stats.inTransit}</span>
-        </button>
-        <button
-          onClick={() => onFilterStatusChange(filterStatus === 'At Hub' ? 'all' : 'At Hub')}
-          className={`flex items-center gap-2 px-3 py-2 rounded-lg shadow-md transition-all ${
-            filterStatus === 'At Hub' 
-              ? 'bg-blue-500 text-white' 
-              : 'bg-white text-gray-700 hover:bg-gray-50'
-          }`}
-        >
-          <div className="w-3 h-3 rounded-full bg-blue-500" />
-          <span className="text-sm font-medium">At Hub</span>
-          <span className="text-xs opacity-75">{stats.atHub}</span>
-        </button>
-        <button
-          onClick={() => onFilterStatusChange(filterStatus === 'Delivered' ? 'all' : 'Delivered')}
-          className={`flex items-center gap-2 px-3 py-2 rounded-lg shadow-md transition-all ${
-            filterStatus === 'Delivered' 
-              ? 'bg-green-500 text-white' 
-              : 'bg-white text-gray-700 hover:bg-gray-50'
-          }`}
-        >
-          <div className="w-3 h-3 rounded-full bg-green-500" />
-          <span className="text-sm font-medium">Delivered</span>
-          <span className="text-xs opacity-75">{stats.delivered}</span>
-        </button>
-      </div>
-
-      {/* Map */}
+      {/* Map Component */}
       <ComposableMap
         projection="geoMercator"
-        projectionConfig={{
-          scale: 150,
-          center: [-98, 39]
-        }}
         className="w-full h-full"
+        projectionConfig={{
+          scale: 400,
+          center: [-95, 38] // 美国中心
+        }}
       >
         <ZoomableGroup>
           <Geographies geography={geoUrl}>
@@ -151,11 +104,11 @@ export function LTLFTLMapView({
                   key={geo.rsmKey}
                   geography={geo}
                   fill="#E5E7EB"
-                  stroke="#D1D5DB"
+                  stroke="#9CA3AF"
                   strokeWidth={0.5}
                   style={{
                     default: { outline: 'none' },
-                    hover: { fill: '#D1D5DB', outline: 'none' },
+                    hover: { outline: 'none', fill: '#D1D5DB' },
                     pressed: { outline: 'none' },
                   }}
                 />
@@ -163,154 +116,89 @@ export function LTLFTLMapView({
             }
           </Geographies>
 
-          {/* Routes */}
+          {/* Shipment Routes and Markers */}
           {shipments.map((shipment) => {
-            const originCoords = shipment.originWarehouse.coordinates
-            const destCoords = shipment.destinationHub?.coordinates || shipment.finalDestination?.coordinates
-            const currentCoords = shipment.currentLocation?.coordinates
+            const color = getStatusColor(shipment.status)
+            const isSelected = shipment.id === selectedShipmentId
             
-            // 如果运输中且有当前位置，绘制到当前位置；否则绘制到目的地
-            const toCoords = (shipment.status === 'In Transit' || shipment.status === 'Out for Delivery') && currentCoords
-              ? currentCoords
-              : destCoords
-            
-            if (!toCoords) return null
-
-            const isSelected = selectedShipment?.id === shipment.id
-            const color = isSelected ? '#8B5CF6' : getStatusColor(shipment.status)
-            
-            return (
+            // Draw route from origin to destination
+            const routeLine = shipment.originWarehouse && shipment.destinationHub ? (
               <Line
-                key={`route-${shipment.id}`}
-                from={originCoords}
-                to={toCoords}
+                from={shipment.originWarehouse.coordinates}
+                to={shipment.destinationHub.coordinates}
                 stroke={color}
-                strokeWidth={isSelected ? 3 : 2}
+                strokeWidth={isSelected ? 2.5 : 1.5}
                 strokeLinecap="round"
-                opacity={shipment.status === 'Delivered' ? 0.5 : 0.7}
-                style={{ pointerEvents: 'none' }}
+                strokeDasharray="5,3"
+                opacity={0.6}
               />
-            )
-          })}
+            ) : null
 
-          {/* Shipment Markers */}
-          {shipments.map((shipment) => {
-            const isSelected = selectedShipment?.id === shipment.id
-            const statusColor = getStatusColor(shipment.status)
-            const typeColor = getTypeColor(shipment.type)
-            
             return (
               <React.Fragment key={shipment.id}>
-                {/* Origin Warehouse */}
-                <Marker
-                  coordinates={shipment.originWarehouse.coordinates}
-                  onClick={() => onShipmentSelect(isSelected ? null : shipment)}
-                  onMouseEnter={() => setTooltipContent(`${shipment.shipmentNumber} - ${shipment.originWarehouse.name}`)}
-                  onMouseLeave={() => setTooltipContent('')}
-                >
-                  <g transform="translate(-12, -12)">
-                    {isSelected && (
-                      <circle r="12" fill={typeColor} opacity={0.3}>
-                        <animate
-                          attributeName="r"
-                          from="12"
-                          to="20"
-                          dur="1.5s"
-                          repeatCount="indefinite"
-                        />
-                        <animate
-                          attributeName="opacity"
-                          from="0.5"
-                          to="0"
-                          dur="1.5s"
-                          repeatCount="indefinite"
-                        />
-                      </circle>
-                    )}
+                {routeLine}
+                
+                {/* Origin Marker */}
+                {shipment.originWarehouse && (
+                  <Marker coordinates={shipment.originWarehouse.coordinates}>
                     <circle
-                      r={isSelected ? '10' : '8'}
-                      fill={typeColor}
-                      stroke="white"
-                      strokeWidth="2"
-                      style={{ cursor: 'pointer' }}
+                      r={6}
+                      fill={getTypeColor(shipment.type)}
+                      stroke="#fff"
+                      strokeWidth={1.5}
+                      opacity={0.7}
                     />
-                    <text textAnchor="middle" y="4" fontSize="12" fill="white">🏭</text>
-                  </g>
-                </Marker>
-
-                {/* Current Location (if in transit) */}
-                {(shipment.status === 'In Transit' || shipment.status === 'Out for Delivery') && shipment.currentLocation && (
+                  </Marker>
+                )}
+                
+                {/* Current Location Marker (if in transit) */}
+                {shipment.currentLocation && (
                   <Marker
                     coordinates={shipment.currentLocation.coordinates}
-                    onClick={() => onShipmentSelect(isSelected ? null : shipment)}
-                    onMouseEnter={() => setTooltipContent(`${shipment.shipmentNumber} - ${shipment.currentLocation?.city}`)}
-                    onMouseLeave={() => setTooltipContent('')}
+                    onClick={() => onShipmentSelect(shipment.id)}
+                    style={{ cursor: 'pointer' }}
                   >
-                    <g transform="translate(-12, -12)">
-                      <circle r="10" fill={statusColor} opacity={0.3}>
-                        <animate
-                          attributeName="r"
-                          from="10"
-                          to="18"
-                          dur="2s"
-                          repeatCount="indefinite"
-                        />
-                        <animate
-                          attributeName="opacity"
-                          from="0.6"
-                          to="0"
-                          dur="2s"
-                          repeatCount="indefinite"
-                        />
-                      </circle>
+                    <g>
                       <circle
-                        r={isSelected ? '10' : '8'}
-                        fill={statusColor}
-                        stroke="white"
-                        strokeWidth="2"
-                        style={{ cursor: 'pointer' }}
+                        r={isSelected ? 14 : 10}
+                        fill={color}
+                        stroke="#fff"
+                        strokeWidth={isSelected ? 3 : 2}
+                        opacity={0.9}
+                        className="transition-all duration-200"
                       />
-                      <text textAnchor="middle" y="4" fontSize="14" fill="white">🚛</text>
+                      {isSelected && (
+                        <circle
+                          r={18}
+                          fill="none"
+                          stroke={color}
+                          strokeWidth={2}
+                          opacity={0.4}
+                          className="animate-ping"
+                        />
+                      )}
+                      <Truck
+                        x={-6}
+                        y={-6}
+                        width={12}
+                        height={12}
+                        fill="#fff"
+                        stroke="none"
+                      />
                     </g>
                   </Marker>
                 )}
-
-                {/* Destination Hub */}
+                
+                {/* Destination Marker */}
                 {shipment.destinationHub && (
-                  <Marker
-                    coordinates={shipment.destinationHub.coordinates}
-                    onClick={() => onShipmentSelect(isSelected ? null : shipment)}
-                    onMouseEnter={() => setTooltipContent(`${shipment.shipmentNumber} - ${shipment.destinationHub?.name}`)}
-                    onMouseLeave={() => setTooltipContent('')}
-                  >
-                    <g transform="translate(-12, -12)">
-                      {isSelected && (
-                        <circle r="12" fill={statusColor} opacity={0.3}>
-                          <animate
-                            attributeName="r"
-                            from="12"
-                            to="20"
-                            dur="1.5s"
-                            repeatCount="indefinite"
-                          />
-                          <animate
-                            attributeName="opacity"
-                            from="0.5"
-                            to="0"
-                            dur="1.5s"
-                            repeatCount="indefinite"
-                          />
-                        </circle>
-                      )}
-                      <circle
-                        r={isSelected ? '10' : '8'}
-                        fill={statusColor}
-                        stroke="white"
-                        strokeWidth="2"
-                        style={{ cursor: 'pointer' }}
-                      />
-                      <text textAnchor="middle" y="4" fontSize="12" fill="white">🏢</text>
-                    </g>
+                  <Marker coordinates={shipment.destinationHub.coordinates}>
+                    <circle
+                      r={6}
+                      fill="#ef4444"
+                      stroke="#fff"
+                      strokeWidth={1.5}
+                      opacity={0.7}
+                    />
                   </Marker>
                 )}
               </React.Fragment>
@@ -319,72 +207,287 @@ export function LTLFTLMapView({
         </ZoomableGroup>
       </ComposableMap>
 
-      {/* Tooltip */}
-      {tooltipContent && (
-        <div className="absolute top-20 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white px-4 py-2 rounded-lg text-sm pointer-events-none shadow-xl z-10">
-          {tooltipContent}
-        </div>
-      )}
-
-      {/* Selected Shipment Panel */}
-      {selectedShipment && (
-        <div className="absolute bottom-4 left-4 z-20">
-          <LTLFTLPanel
-            shipment={selectedShipment}
-            position="bottom-left"
-            onClose={() => onShipmentSelect(null)}
-          />
-        </div>
-      )}
-
-      {/* Legend */}
-      <div className="absolute bottom-4 right-4 bg-white rounded-lg shadow-lg p-4 text-sm">
-        <h4 className="font-semibold text-gray-900 mb-3">Legend</h4>
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <span className="text-base">🏭</span>
-            <span className="text-gray-700">Origin (Warehouse)</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-base">🚛</span>
-            <span className="text-gray-700">Current Location</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-base">🏢</span>
-            <span className="text-gray-700">Destination (Hub)</span>
-          </div>
-        </div>
+      {/* Statistics Overlay - Top Right */}
+      <div className="absolute top-4 right-4 z-10 bg-white/95 backdrop-blur-sm rounded-lg shadow-lg p-4 w-80">
+        <h3 className="text-sm font-semibold text-gray-900 mb-3">LTL/FTL Shipments Summary</h3>
         
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Truck className="w-4 h-4 text-blue-600" />
+              <span className="text-xs text-gray-600">Total Shipments</span>
+            </div>
+            <span className="text-sm font-bold text-blue-600">
+              {stats.total}
+            </span>
+          </div>
+
+          {/* Type Distribution */}
+          <div className="pt-2 border-t border-gray-200">
+            <p className="text-xs font-semibold text-gray-700 mb-2">By Type</p>
+            <div className="space-y-1.5">
+              {Object.entries(stats.byType).map(([type, count]) => (
+                <div key={type} className="flex items-center justify-between text-xs">
+                  <span className="text-gray-600">{type}</span>
+                  <span className="font-medium text-gray-900">{count}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Type Filter */}
         <div className="mt-4 pt-3 border-t border-gray-200">
-          <h5 className="font-semibold text-gray-900 mb-2 text-xs">Status</h5>
-          <div className="space-y-1.5">
-            {[
-              { status: 'In Transit', color: '#F59E0B' },
-              { status: 'At Hub', color: '#3B82F6' },
-              { status: 'Delivered', color: '#10B981' },
-            ].map(({ status, color }) => (
-              <div key={status} className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: color }} />
-                <span className="text-gray-600 text-xs">{status}</span>
-              </div>
+          <p className="text-xs font-semibold text-gray-700 mb-2">Filter by Type</p>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              onClick={() => onFilterTypeChange('all')}
+              className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors ${
+                filterType === 'all'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              All ({stats.total})
+            </button>
+            <button
+              onClick={() => onFilterTypeChange('LTL')}
+              className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors ${
+                filterType === 'LTL'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              LTL ({stats.byType['LTL'] || 0})
+            </button>
+            <button
+              onClick={() => onFilterTypeChange('FTL')}
+              className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors ${
+                filterType === 'FTL'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              FTL ({stats.byType['FTL'] || 0})
+            </button>
+          </div>
+        </div>
+
+        {/* Status Filter */}
+        <div className="mt-4 pt-3 border-t border-gray-200">
+          <p className="text-xs font-semibold text-gray-700 mb-2">Filter by Status</p>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              onClick={() => onFilterStatusChange('all')}
+              className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors ${
+                filterStatus === 'all'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              All
+            </button>
+            {Object.entries(stats.byStatus).map(([status, count]) => (
+              <button
+                key={status}
+                onClick={() => onFilterStatusChange(status)}
+                className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors ${
+                  filterStatus === status
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                {status} ({count})
+              </button>
             ))}
           </div>
         </div>
+      </div>
 
-        <div className="mt-4 pt-3 border-t border-gray-200">
-          <h5 className="font-semibold text-gray-900 mb-2 text-xs">Type</h5>
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#3B82F6' }} />
-              <span className="text-gray-600 text-xs">LTL</span>
+      {/* Legend - Bottom Right */}
+      <div className="absolute bottom-4 right-4 z-10 bg-white/95 backdrop-blur-sm rounded-lg shadow-lg p-3">
+        <h3 className="text-xs font-semibold text-gray-900 mb-2">Status Legend</h3>
+        <div className="space-y-1.5">
+          {['In Transit', 'At Hub', 'Out for Delivery', 'Delivered', 'Delayed'].map((status) => (
+            <div key={status} className="flex items-center gap-2">
+              <div 
+                className="w-3 h-3 rounded-full" 
+                style={{ backgroundColor: getStatusColor(status) }}
+              ></div>
+              <span className="text-xs text-gray-600">{status}</span>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#1e40af' }} />
-              <span className="text-gray-600 text-xs">FTL</span>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
+
+      {/* Selected Shipment Detail Panel - Left Side */}
+      {selectedShipment && (
+        <div className="absolute top-4 left-4 z-10 w-96">
+          <Card className="bg-white/95 backdrop-blur-sm shadow-lg">
+            <CardContent className="p-4">
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Truck className="w-5 h-5 text-blue-600" />
+                    <h3 className="text-lg font-bold text-gray-900">
+                      {selectedShipment.shipmentNumber}
+                    </h3>
+                  </div>
+                  <p className="text-xs text-gray-600">{selectedShipment.id}</p>
+                </div>
+                <button
+                  onClick={() => onShipmentSelect(null)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="space-y-3">
+                {/* Type and Status */}
+                <div className="flex items-center gap-2">
+                  <span 
+                    className="px-3 py-1 text-xs font-semibold rounded-full"
+                    style={{ 
+                      backgroundColor: `${getTypeColor(selectedShipment.type)}20`,
+                      color: getTypeColor(selectedShipment.type)
+                    }}
+                  >
+                    {selectedShipment.type}
+                  </span>
+                  <span 
+                    className="px-3 py-1 text-xs font-semibold rounded-full"
+                    style={{ 
+                      backgroundColor: `${getStatusColor(selectedShipment.status)}20`,
+                      color: getStatusColor(selectedShipment.status)
+                    }}
+                  >
+                    {selectedShipment.status}
+                  </span>
+                </div>
+
+                {/* Carrier and PRO */}
+                <div className="bg-blue-50 p-3 rounded">
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <p className="text-gray-600">Carrier</p>
+                      <p className="font-medium text-gray-900">{selectedShipment.carrier}</p>
+                    </div>
+                    <div>
+                      <p className="text-gray-600">PRO Number</p>
+                      <p className="font-medium text-gray-900">{selectedShipment.proNumber}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Route Info */}
+                <div className="bg-gray-50 p-3 rounded">
+                  <div className="space-y-2 text-xs">
+                    <div className="flex items-start gap-2">
+                      <MapPin className="w-3 h-3 text-green-600 mt-0.5 flex-shrink-0" />
+                      <div className="flex-1">
+                        <p className="text-gray-600">Origin</p>
+                        <p className="font-medium text-gray-900">
+                          {selectedShipment.originWarehouse.name}
+                        </p>
+                        <p className="text-gray-500">
+                          {selectedShipment.originWarehouse.city}, {selectedShipment.originWarehouse.state}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <MapPin className="w-3 h-3 text-red-600 mt-0.5 flex-shrink-0" />
+                      <div className="flex-1">
+                        <p className="text-gray-600">Destination</p>
+                        <p className="font-medium text-gray-900">
+                          {selectedShipment.destinationHub.name}
+                        </p>
+                        <p className="text-gray-500">
+                          {selectedShipment.destinationHub.city}, {selectedShipment.destinationHub.state}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Current Location */}
+                {selectedShipment.currentLocation && (
+                  <div className="bg-purple-50 p-2 rounded">
+                    <p className="text-xs text-gray-600 mb-1">Current Location</p>
+                    <p className="text-sm font-medium text-gray-900">
+                      {selectedShipment.currentLocation.city}, {selectedShipment.currentLocation.state}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {new Date(selectedShipment.currentLocation.timestamp).toLocaleString()}
+                    </p>
+                  </div>
+                )}
+
+                {/* Shipment Details */}
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="bg-white p-2 rounded border border-gray-200">
+                    <p className="text-xs text-gray-600">Pallets</p>
+                    <p className="text-lg font-bold text-gray-900">{selectedShipment.pallets}</p>
+                  </div>
+                  <div className="bg-white p-2 rounded border border-gray-200">
+                    <p className="text-xs text-gray-600">Weight</p>
+                    <p className="text-lg font-bold text-gray-900">{selectedShipment.weight.toLocaleString()} lbs</p>
+                  </div>
+                  <div className="bg-white p-2 rounded border border-gray-200">
+                    <p className="text-xs text-gray-600">Volume</p>
+                    <p className="text-sm font-bold text-gray-900">{selectedShipment.volume} cu.ft</p>
+                  </div>
+                  <div className="bg-white p-2 rounded border border-gray-200">
+                    <p className="text-xs text-gray-600">Packages</p>
+                    <p className="text-sm font-bold text-gray-900">{selectedShipment.totalPackages}</p>
+                  </div>
+                </div>
+
+                {/* ETA and Progress */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-1">
+                      <Clock className="w-3 h-3 text-gray-600" />
+                      <span className="text-gray-600">ETA</span>
+                    </div>
+                    <span className="font-medium text-gray-900">
+                      {new Date(selectedShipment.estimatedArrival).toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-gray-600">Progress</span>
+                      <span className="font-medium text-gray-900">{selectedShipment.progress}%</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                      <div 
+                        className="bg-gradient-to-r from-blue-500 to-blue-600 h-2 rounded-full transition-all"
+                        style={{ width: `${selectedShipment.progress}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Related Sales Orders */}
+                {selectedShipment.salesOrderIds && selectedShipment.salesOrderIds.length > 0 && (
+                  <div className="pt-3 border-t border-gray-200">
+                    <p className="text-xs font-semibold text-gray-700 mb-2">
+                      Related Sales Orders ({selectedShipment.salesOrderCount})
+                    </p>
+                    <div className="flex flex-wrap gap-1">
+                      {selectedShipment.salesOrderIds.map(soId => (
+                        <span key={soId} className="px-2 py-0.5 text-xs bg-gray-100 text-gray-700 rounded">
+                          {soId.toUpperCase()}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </div>
   )
 }

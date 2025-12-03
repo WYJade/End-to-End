@@ -4,59 +4,63 @@ import { LTLFTLMapView } from '@/components/LTLFTLMapView'
 import { LTLFTLListView } from '@/components/LTLFTLListView'
 import { LTLFTLReportView } from '@/components/LTLFTLReportView'
 import { mockLTLFTLShipments } from '@/data/mockOutbound'
-import type { LTLFTLShipment, OutboundShipmentStatus } from '@/types/outbound'
 
 export function LTLFTLShipments() {
-  const [viewMode, setViewMode] = useState<ViewMode>('map')
+  const [viewMode, setViewMode] = useState<ViewMode>('map') // 默认 GIS 视图
   const availableViews: ViewMode[] = ['map', 'list', 'report']
   
-  const [selectedShipment, setSelectedShipment] = useState<LTLFTLShipment | null>(null)
   const [filterType, setFilterType] = useState<'all' | 'LTL' | 'FTL'>('all')
-  const [filterStatus, setFilterStatus] = useState<'all' | OutboundShipmentStatus>('all')
+  const [filterStatus, setFilterStatus] = useState<string>('all')
+  const [selectedShipmentId, setSelectedShipmentId] = useState<string | null>(null)
+  const [searchQuery, setSearchQuery] = useState<string>('')
 
-  // 筛选运输单
+  // 过滤后的运输单（类型 + 状态 + 搜索）
   const filteredShipments = useMemo(() => {
-    let result = [...mockLTLFTLShipments]
-    
+    let result = mockLTLFTLShipments
+
+    // 类型过滤
     if (filterType !== 'all') {
       result = result.filter(shipment => shipment.type === filterType)
     }
-    
+
+    // 状态过滤
     if (filterStatus !== 'all') {
       result = result.filter(shipment => shipment.status === filterStatus)
     }
-    
+
+    // 搜索过滤
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase()
+      result = result.filter(shipment => 
+        shipment.shipmentNumber.toLowerCase().includes(query) ||
+        shipment.proNumber.toLowerCase().includes(query) ||
+        shipment.carrier.toLowerCase().includes(query) ||
+        shipment.originWarehouse.name.toLowerCase().includes(query) ||
+        shipment.destinationHub.name.toLowerCase().includes(query)
+      )
+    }
+
     return result
-  }, [filterType, filterStatus])
+  }, [filterType, filterStatus, searchQuery])
 
-  // 统计数据（用于 Map/List 视图）
-  const stats = {
-    total: mockLTLFTLShipments.length,
-    ltl: mockLTLFTLShipments.filter(s => s.type === 'LTL').length,
-    ftl: mockLTLFTLShipments.filter(s => s.type === 'FTL').length,
-    inTransit: mockLTLFTLShipments.filter(s => s.status === 'In Transit').length,
-    atHub: mockLTLFTLShipments.filter(s => s.status === 'At Hub').length,
-    delivered: mockLTLFTLShipments.filter(s => s.status === 'Delivered').length,
-  }
-
-  // Report 统计数据
-  const reportStats = useMemo(() => {
-    const byStatus = mockLTLFTLShipments.reduce((acc, s) => {
-      if (!acc[s.status]) acc[s.status] = 0
-      acc[s.status]++
-      return acc
-    }, {} as Record<string, number>)
-
+  // 统计数据（Map/List 视图使用）
+  const stats = useMemo(() => {
     const byType = mockLTLFTLShipments.reduce((acc, s) => {
       if (!acc[s.type]) acc[s.type] = 0
       acc[s.type]++
       return acc
     }, {} as Record<string, number>)
 
+    const byStatus = mockLTLFTLShipments.reduce((acc, s) => {
+      if (!acc[s.status]) acc[s.status] = 0
+      acc[s.status]++
+      return acc
+    }, {} as Record<string, number>)
+
     return {
       total: mockLTLFTLShipments.length,
-      byStatus,
       byType,
+      byStatus,
     }
   }, [])
 
@@ -74,12 +78,14 @@ export function LTLFTLShipments() {
         {viewMode === 'map' && (
           <LTLFTLMapView
             shipments={filteredShipments}
-            selectedShipment={selectedShipment}
-            onShipmentSelect={setSelectedShipment}
+            selectedShipmentId={selectedShipmentId || undefined}
+            onShipmentSelect={setSelectedShipmentId}
             filterType={filterType}
             onFilterTypeChange={setFilterType}
             filterStatus={filterStatus}
             onFilterStatusChange={setFilterStatus}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
             stats={stats}
           />
         )}
@@ -87,12 +93,14 @@ export function LTLFTLShipments() {
         {viewMode === 'list' && (
           <LTLFTLListView
             shipments={filteredShipments}
-            selectedShipment={selectedShipment}
-            onShipmentSelect={setSelectedShipment}
+            selectedShipmentId={selectedShipmentId || undefined}
+            onShipmentSelect={setSelectedShipmentId}
             filterType={filterType}
             onFilterTypeChange={setFilterType}
             filterStatus={filterStatus}
             onFilterStatusChange={setFilterStatus}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
             stats={stats}
           />
         )}
@@ -100,7 +108,7 @@ export function LTLFTLShipments() {
         {viewMode === 'report' && (
           <LTLFTLReportView
             shipments={mockLTLFTLShipments}
-            stats={reportStats}
+            stats={stats}
           />
         )}
       </div>
