@@ -196,8 +196,11 @@ export interface WarehouseCostBreakdown {
 export interface WarehouseInventory {
   warehouseId: string
   warehouseName: string
-  location: string
-  coordinates: [number, number]
+  location?: {
+    coordinates: [number, number]  // [longitude, latitude]
+    locationName: string
+    locationType?: 'warehouse' | 'fba' | 'distribution_center'
+  }
   totalInventoryValue: number // 总库存价值
   costBreakdown: WarehouseCostBreakdown
   stockDetails: {

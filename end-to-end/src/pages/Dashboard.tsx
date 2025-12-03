@@ -20,8 +20,9 @@ import { LastMilePanelSummary } from '@/components/LastMilePanelSummary'
 import { Appointments } from '@/pages/Appointments'
 import { SalesOrders } from '@/pages/SalesOrders'
 import { ExceptionDashboard } from '@/pages/ExceptionDashboard'
+import { InventoryCost } from '@/pages/InventoryCost'
 
-type ViewType = 'map' | 'location' | 'milestones' | 'exceptions'
+type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost'
 
 export function Dashboard() {
   const [currentView, setCurrentView] = useState<ViewType>('map')
@@ -54,15 +55,21 @@ export function Dashboard() {
   const overdueTasks = 3
   const dueTodayTasks = 3
 
-  // 处理Inventory Cost点击 - 在当前地图上显示成本面板
+  // 处理Inventory Cost点击 - 切换到InventoryCost完整视图
   const handleInventoryCostClick = () => {
-    // 如果当前不在Map视图，先切换到Map视图
-    if (currentView !== 'map') {
-      setCurrentView('map')
-    }
-    // 唤醒Inventory Cost弹窗，关闭Exception弹窗
-    setShowCostView(true)
+    setCurrentView('inventory-cost')
+    // 关闭所有面板
+    setShowCostView(false)
     setShowExceptionView(false)
+    setShowPOView(false)
+    setShowExceptionSummaryView(false)
+    setShowSalesOrderView(false)
+    setShowLTLFTLView(false)
+    setShowLastMileView(false)
+    setShowInboundView(false)
+    setShowOutboundView(false)
+    setShowAppointmentView(false)
+    setShowSalesOrdersView(false)
   }
 
   // 处理Exception点击 - 切换到Exceptions完整视图
@@ -376,7 +383,7 @@ export function Dashboard() {
                 <button 
                   onClick={handleInventoryCostClick}
                   className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
-                    currentView === 'location' && showCostView ? 'bg-blue-50 text-blue-600' : ''
+                    currentView === 'inventory-cost' ? 'bg-blue-50 text-blue-600' : ''
                   }`}
                 >
                   <DollarSign className="w-3.5 h-3.5 mr-2 text-green-600 flex-shrink-0" />
@@ -714,6 +721,12 @@ export function Dashboard() {
             {currentView === 'exceptions' && (
               <div className="absolute inset-0 z-30 bg-white">
                 <ExceptionDashboard />
+              </div>
+            )}
+            
+            {currentView === 'inventory-cost' && (
+              <div className="absolute inset-0 z-30 bg-white">
+                <InventoryCost />
               </div>
             )}
           </div>

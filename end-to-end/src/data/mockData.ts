@@ -502,8 +502,11 @@ export const mockWarehouseInventory: WarehouseInventory[] = [
   {
     warehouseId: 'W-001',
     warehouseName: 'Los Angeles Distribution Center',
-    location: 'Los Angeles, CA',
-    coordinates: [-118.24, 33.74],
+    location: {
+      coordinates: [-118.2437, 33.7405],
+      locationName: 'Los Angeles, CA',
+      locationType: 'distribution_center'
+    },
     totalInventoryValue: 485000,
     costBreakdown: {
       holdingCost: 45000, // 资金占用成本 (年化9.3%)
@@ -525,9 +528,12 @@ export const mockWarehouseInventory: WarehouseInventory[] = [
   },
   {
     warehouseId: 'W-002',
-    warehouseName: 'New York Warehouse',
-    location: 'New York, NY',
-    coordinates: [-74.0, 40.7],
+    warehouseName: 'New York FBA Warehouse',
+    location: {
+      coordinates: [-74.0060, 40.7128],
+      locationName: 'New York, NY',
+      locationType: 'fba'
+    },
     totalInventoryValue: 325000,
     costBreakdown: {
       holdingCost: 30000,
@@ -550,8 +556,11 @@ export const mockWarehouseInventory: WarehouseInventory[] = [
   {
     warehouseId: 'W-003',
     warehouseName: 'Shanghai Logistics Hub',
-    location: 'Shanghai, China',
-    coordinates: [121.47, 31.23],
+    location: {
+      coordinates: [121.4737, 31.2304],
+      locationName: 'Shanghai, China',
+      locationType: 'warehouse'
+    },
     totalInventoryValue: 180000,
     costBreakdown: {
       holdingCost: 16000,
@@ -574,8 +583,11 @@ export const mockWarehouseInventory: WarehouseInventory[] = [
   {
     warehouseId: 'W-007',
     warehouseName: 'Hong Kong Distribution',
-    location: 'Hong Kong',
-    coordinates: [114.17, 22.32],
+    location: {
+      coordinates: [114.1694, 22.3193],
+      locationName: 'Hong Kong',
+      locationType: 'warehouse'
+    },
     totalInventoryValue: 95000,
     costBreakdown: {
       holdingCost: 8500,
