@@ -15,7 +15,6 @@ import { ExceptionPanelSummary } from '@/components/ExceptionPanelSummary'
 import { SalesOrderPanelSummary } from '@/components/SalesOrderPanelSummary'
 import { InboundPanelSummary } from '@/components/InboundPanelSummary'
 import { OutboundPanelSummary } from '@/components/OutboundPanelSummary'
-import { LastMilePanelSummary } from '@/components/LastMilePanelSummary'
 import { Appointments } from '@/pages/Appointments'
 import { SalesOrders } from '@/pages/SalesOrders'
 import { ExceptionDashboard } from '@/pages/ExceptionDashboard'
@@ -24,8 +23,9 @@ import { POList } from '@/pages/POList'
 import { ShipmentException } from '@/pages/ShipmentException'
 import { OrderException } from '@/pages/OrderException'
 import { LTLFTLShipments } from '@/pages/LTLFTLShipments'
+import { LastMileDeliveries } from '@/pages/LastMileDeliveries'
 
-type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost' | 'purchase-orders' | 'shipment-exceptions' | 'order-exceptions' | 'ltl-ftl'
+type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost' | 'purchase-orders' | 'shipment-exceptions' | 'order-exceptions' | 'ltl-ftl' | 'last-mile'
 
 export function Dashboard() {
   const [currentView, setCurrentView] = useState<ViewType>('map')
@@ -34,7 +34,6 @@ export function Dashboard() {
   const [showPOView, setShowPOView] = useState(false) // PO汇总视图状态
   const [showExceptionSummaryView, setShowExceptionSummaryView] = useState(false) // Exception汇总视图状态
   const [showSalesOrderView, setShowSalesOrderView] = useState(false) // Sales Order汇总视图状态
-  const [showLastMileView, setShowLastMileView] = useState(false) // Last Mile汇总视图状态
   const [selectedPOId, setSelectedPOId] = useState<string | null>(null) // 选中的PO ID
   const [selectedExceptionId, setSelectedExceptionId] = useState<string | null>(null) // 选中的Exception ID
   const [selectedSalesOrderId, setSelectedSalesOrderId] = useState<string | null>(null) // 选中的Sales Order ID
@@ -65,7 +64,6 @@ export function Dashboard() {
     setShowPOView(false)
     setShowExceptionSummaryView(false)
     setShowSalesOrderView(false)
-    setShowLastMileView(false)
     setShowInboundView(false)
     setShowOutboundView(false)
     setShowAppointmentView(false)
@@ -81,7 +79,6 @@ export function Dashboard() {
     setShowPOView(false)
     setShowExceptionSummaryView(false)
     setShowSalesOrderView(false)
-    setShowLastMileView(false)
     setShowInboundView(false)
     setShowOutboundView(false)
     setShowAppointmentView(false)
@@ -97,7 +94,6 @@ export function Dashboard() {
     setShowPOView(false)
     setShowExceptionSummaryView(false)
     setShowSalesOrderView(false)
-    setShowLastMileView(false)
     setShowInboundView(false)
     setShowOutboundView(false)
     setShowAppointmentView(false)
@@ -113,7 +109,6 @@ export function Dashboard() {
     setShowPOView(false)
     setShowExceptionSummaryView(false)
     setShowSalesOrderView(false)
-    setShowLastMileView(false)
     setShowInboundView(false)
     setShowOutboundView(false)
     setShowAppointmentView(false)
@@ -129,7 +124,6 @@ export function Dashboard() {
     setShowExceptionView(false)
     setShowExceptionSummaryView(false)
     setShowSalesOrderView(false)
-    setShowLastMileView(false)
     setShowInboundView(false)
     setShowOutboundView(false)
     setShowAppointmentView(false)
@@ -165,7 +159,6 @@ export function Dashboard() {
     setShowPOView(false)
     setShowExceptionSummaryView(false)
     setShowSalesOrderView(false)
-    setShowLastMileView(false)
     setShowInboundView(false)
     setShowOutboundView(false)
     setShowAppointmentView(false)
@@ -203,7 +196,6 @@ export function Dashboard() {
     setShowExceptionView(false)
     setShowExceptionSummaryView(false)
     setShowSalesOrderView(false)
-    setShowLastMileView(false)
     setShowOutboundView(false)
   }
 
@@ -220,7 +212,6 @@ export function Dashboard() {
     setShowExceptionView(false)
     setShowExceptionSummaryView(false)
     setShowSalesOrderView(false)
-    setShowLastMileView(false)
     setShowInboundView(false)
     setShowAppointmentView(false)
   }
@@ -238,7 +229,6 @@ export function Dashboard() {
     setShowExceptionView(false)
     setShowExceptionSummaryView(false)
     setShowSalesOrderView(false)
-    setShowLastMileView(false)
     setShowInboundView(false)
     setShowOutboundView(false)
   }
@@ -541,7 +531,7 @@ export function Dashboard() {
                 <button 
                   onClick={handleLastMileClick}
                   className={`w-full flex items-center text-xs text-gray-700 hover:text-green-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
-                    currentView === 'map' && showLastMileView ? 'bg-green-50 text-green-600' : ''
+                    currentView === 'last-mile' ? 'bg-green-50 text-green-600' : ''
                   }`}
                 >
                   <MapPin className="w-3.5 h-3.5 mr-2 text-green-600 flex-shrink-0" />
@@ -603,10 +593,6 @@ export function Dashboard() {
                   onSalesOrderViewChange={setShowSalesOrderView}
                   incomingSalesOrderId={selectedSalesOrderId}
                   onSalesOrderSelect={setSelectedSalesOrderId}
-                  showLastMileView={showLastMileView}
-                  onLastMileViewChange={setShowLastMileView}
-                  incomingLastMileId={selectedLastMileId}
-                  onLastMileSelect={setSelectedLastMileId}
                   showInboundView={showInboundView}
                   onInboundViewChange={setShowInboundView}
                   incomingInboundId={selectedInboundId}
@@ -648,18 +634,6 @@ export function Dashboard() {
                       onClose={() => setShowSalesOrderView(false)}
                       onSalesOrderSelect={(orderId) => {
                         setSelectedSalesOrderId(orderId)
-                      }}
-                    />
-                  </div>
-                )}
-
-                {/* Last Mile Summary Panel - Right Top Corner */}
-                {showLastMileView && (
-                  <div className="absolute top-4 right-4 z-20">
-                    <LastMilePanelSummary 
-                      onClose={() => setShowLastMileView(false)}
-                      onDeliverySelect={(deliveryId) => {
-                        setSelectedLastMileId(deliveryId)
                       }}
                     />
                   </div>
@@ -749,6 +723,12 @@ export function Dashboard() {
             {currentView === 'ltl-ftl' && (
               <div className="absolute inset-0 z-30 bg-white">
                 <LTLFTLShipments />
+              </div>
+            )}
+            
+            {currentView === 'last-mile' && (
+              <div className="absolute inset-0 z-30 bg-white">
+                <LastMileDeliveries />
               </div>
             )}
           </div>

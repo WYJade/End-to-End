@@ -2,51 +2,67 @@ import React, { useState, useMemo } from 'react'
 import { ViewSwitcher, type ViewMode } from '@/components/ViewSwitcher'
 import { LastMileMapView } from '@/components/LastMileMapView'
 import { LastMileListView } from '@/components/LastMileListView'
+import { LastMileReportView } from '@/components/LastMileReportView'
 import { mockLastMileDeliveries } from '@/data/mockOutbound'
-import type { LastMileDelivery, OutboundShipmentStatus } from '@/types/outbound'
 
 export function LastMileDeliveries() {
-  const [viewMode, setViewMode] = useState<ViewMode>('map')
-  const availableViews: ViewMode[] = ['map', 'list']
+  const [viewMode, setViewMode] = useState<ViewMode>('map') // 默认 GIS 视图
+  const availableViews: ViewMode[] = ['map', 'list', 'report']
   
-  const [selectedDelivery, setSelectedDelivery] = useState<LastMileDelivery | null>(null)
-  const [filterStatus, setFilterStatus] = useState<'all' | OutboundShipmentStatus>('all')
-  const [filterCarrier, setFilterCarrier] = useState<'all' | string>('all')
+  const [filterCarrier, setFilterCarrier] = useState<string>('all')
+  const [filterStatus, setFilterStatus] = useState<string>('all')
+  const [selectedDeliveryId, setSelectedDeliveryId] = useState<string | null>(null)
+  const [searchQuery, setSearchQuery] = useState<string>('')
 
-  // 筛选配送单
+  // 过滤后的配送单（承运商 + 状态 + 搜索）
   const filteredDeliveries = useMemo(() => {
-    let result = [...mockLastMileDeliveries]
-    
-    if (filterStatus !== 'all') {
-      result = result.filter(delivery => delivery.status === filterStatus)
-    }
-    
+    let result = mockLastMileDeliveries
+
+    // 承运商过滤
     if (filterCarrier !== 'all') {
       result = result.filter(delivery => delivery.carrier === filterCarrier)
     }
-    
-    return result
-  }, [filterStatus, filterCarrier])
 
-  // 获取所有唯一的承运商
-  const carriers = useMemo(() => {
-    const uniqueCarriers = new Set(mockLastMileDeliveries.map(d => d.carrier))
-    return Array.from(uniqueCarriers).sort()
-  }, [])
+    // 状态过滤
+    if (filterStatus !== 'all') {
+      result = result.filter(delivery => delivery.status === filterStatus)
+    }
+
+    // 搜索过滤
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase()
+      result = result.filter(delivery => 
+        delivery.deliveryNumber.toLowerCase().includes(query) ||
+        delivery.trackingNumber.toLowerCase().includes(query) ||
+        delivery.carrier.toLowerCase().includes(query) ||
+        delivery.destination.name.toLowerCase().includes(query) ||
+        delivery.destination.city.toLowerCase().includes(query)
+      )
+    }
+
+    return result
+  }, [filterCarrier, filterStatus, searchQuery])
 
   // 统计数据
-  const stats = {
-    total: mockLastMileDeliveries.length,
-    pending: mockLastMileDeliveries.filter(d => d.status === 'Pending').length,
-    inTransit: mockLastMileDeliveries.filter(d => d.status === 'In Transit').length,
-    outForDelivery: mockLastMileDeliveries.filter(d => d.status === 'Out for Delivery').length,
-    delivered: mockLastMileDeliveries.filter(d => d.status === 'Delivered').length,
-    // 按承运商统计
-    carrierStats: carriers.reduce((acc, carrier) => {
-      acc[carrier] = mockLastMileDeliveries.filter(d => d.carrier === carrier).length
+  const stats = useMemo(() => {
+    const byCarrier = mockLastMileDeliveries.reduce((acc, d) => {
+      if (!acc[d.carrier]) acc[d.carrier] = 0
+      acc[d.carrier]++
       return acc
     }, {} as Record<string, number>)
-  }
+
+    const byStatus = mockLastMileDeliveries.reduce((acc, d) => {
+      if (!acc[d.status]) acc[d.status] = 0
+      acc[d.status]++
+      return acc
+    }, {} as Record<string, number>)
+
+    return {
+      total: mockLastMileDeliveries.length,
+      byCarrier,
+      byStatus,
+    }
+  }, [])
 
   return (
     <div className="h-full w-full flex">
@@ -62,13 +78,14 @@ export function LastMileDeliveries() {
         {viewMode === 'map' && (
           <LastMileMapView
             deliveries={filteredDeliveries}
-            selectedDelivery={selectedDelivery}
-            onDeliverySelect={setSelectedDelivery}
-            filterStatus={filterStatus}
-            onFilterStatusChange={setFilterStatus}
+            selectedDeliveryId={selectedDeliveryId || undefined}
+            onDeliverySelect={setSelectedDeliveryId}
             filterCarrier={filterCarrier}
             onFilterCarrierChange={setFilterCarrier}
-            carriers={carriers}
+            filterStatus={filterStatus}
+            onFilterStatusChange={setFilterStatus}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
             stats={stats}
           />
         )}
@@ -76,13 +93,21 @@ export function LastMileDeliveries() {
         {viewMode === 'list' && (
           <LastMileListView
             deliveries={filteredDeliveries}
-            selectedDelivery={selectedDelivery}
-            onDeliverySelect={setSelectedDelivery}
-            filterStatus={filterStatus}
-            onFilterStatusChange={setFilterStatus}
+            selectedDeliveryId={selectedDeliveryId || undefined}
+            onDeliverySelect={setSelectedDeliveryId}
             filterCarrier={filterCarrier}
             onFilterCarrierChange={setFilterCarrier}
-            carriers={carriers}
+            filterStatus={filterStatus}
+            onFilterStatusChange={setFilterStatus}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            stats={stats}
+          />
+        )}
+        
+        {viewMode === 'report' && (
+          <LastMileReportView
+            deliveries={mockLastMileDeliveries}
             stats={stats}
           />
         )}
