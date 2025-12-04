@@ -27,8 +27,12 @@ import { LastMileView } from '@/components/LastMileView'
 import { InboundView } from '@/components/InboundView'
 import { OutboundView } from '@/components/OutboundView'
 import { AppointmentView } from '@/components/AppointmentView'
+import { DemurrageDetentionView } from '@/components/DemurrageDetentionView'
+import { DrayageView } from '@/components/DrayageView'
+import { HoldOrExamView } from '@/components/HoldOrExamView'
+import { CustomsReleaseStatusView } from '@/components/CustomsReleaseStatusView'
 
-type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost' | 'purchase-orders' | 'shipment-exceptions' | 'order-exceptions' | 'ltl-ftl' | 'last-mile' | 'inbound' | 'outbound' | 'appointment'
+type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost' | 'purchase-orders' | 'shipment-exceptions' | 'order-exceptions' | 'ltl-ftl' | 'last-mile' | 'inbound' | 'outbound' | 'appointment' | 'demurrage-detention' | 'drayage' | 'hold-or-exam' | 'customs-release-status'
 
 export function Dashboard() {
   const [currentView, setCurrentView] = useState<ViewType>('map')
@@ -185,6 +189,26 @@ export function Dashboard() {
   // 处理Appointment点击 - 切换到Appointment视图
   const handleAppointmentClick = () => {
     setCurrentView('appointment')
+  }
+
+  // 处理Demurrage & Detention点击 - 切换到Demurrage & Detention视图
+  const handleDemurrageDetentionClick = () => {
+    setCurrentView('demurrage-detention')
+  }
+
+  // 处理Drayage点击 - 切换到Drayage视图
+  const handleDrayageClick = () => {
+    setCurrentView('drayage')
+  }
+
+  // 处理Hold or Exam点击 - 切换到Hold or Exam视图
+  const handleHoldOrExamClick = () => {
+    setCurrentView('hold-or-exam')
+  }
+
+  // 处理Customs Release Status点击 - 切换到Customs Release Status视图
+  const handleCustomsReleaseStatusClick = () => {
+    setCurrentView('customs-release-status')
   }
 
   return (
@@ -383,16 +407,26 @@ export function Dashboard() {
                 <h3 className="text-sm font-semibold text-gray-900">Containers</h3>
               </div>
               <div className="space-y-1">
-                <Link to="/warehouse" className="flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors">
+                <button 
+                  onClick={handleDemurrageDetentionClick}
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
+                    currentView === 'demurrage-detention' ? 'bg-blue-50 text-blue-600' : ''
+                  }`}
+                >
                   <AlertTriangle className="w-3.5 h-3.5 mr-2 text-yellow-600 flex-shrink-0" />
                   <span>Demurrage & Detention</span>
                   <span className="ml-auto text-xs text-yellow-600">$3.5K</span>
-                </Link>
-                <Link to="/warehouse" className="flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors">
+                </button>
+                <button 
+                  onClick={handleDrayageClick}
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
+                    currentView === 'drayage' ? 'bg-blue-50 text-blue-600' : ''
+                  }`}
+                >
                   <Truck className="w-3.5 h-3.5 mr-2 text-cyan-600 flex-shrink-0" />
                   <span>Drayage</span>
                   <span className="ml-auto text-xs text-gray-500">{mockDrayageData.drayageInProgress}</span>
-                </Link>
+                </button>
               </div>
             </div>
 
@@ -403,16 +437,26 @@ export function Dashboard() {
                 <h3 className="text-sm font-semibold text-gray-900">Customs</h3>
               </div>
               <div className="space-y-1">
-                <Link to="/" className="flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors">
+                <button 
+                  onClick={handleHoldOrExamClick}
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
+                    currentView === 'hold-or-exam' ? 'bg-blue-50 text-blue-600' : ''
+                  }`}
+                >
                   <AlertTriangle className="w-3.5 h-3.5 mr-2 text-red-600 flex-shrink-0" />
                   <span>Hold or Exam</span>
                   <span className="ml-auto text-xs text-red-600">2</span>
-                </Link>
-                <Link to="/" className="flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors">
+                </button>
+                <button 
+                  onClick={handleCustomsReleaseStatusClick}
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
+                    currentView === 'customs-release-status' ? 'bg-blue-50 text-blue-600' : ''
+                  }`}
+                >
                   <CheckCircle2 className="w-3.5 h-3.5 mr-2 text-green-600 flex-shrink-0" />
                   <span>Customs Release Status</span>
                   <span className="ml-auto text-xs text-gray-500">{mockCustomsData.customsInProgress}</span>
-                </Link>
+                </button>
                 <button 
                   onClick={handleExceptionClick}
                   className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
@@ -693,6 +737,14 @@ export function Dashboard() {
             {currentView === 'outbound' && <OutboundView />}
             
             {currentView === 'appointment' && <AppointmentView />}
+            
+            {currentView === 'demurrage-detention' && <DemurrageDetentionView />}
+            
+            {currentView === 'drayage' && <DrayageView />}
+            
+            {currentView === 'hold-or-exam' && <HoldOrExamView />}
+            
+            {currentView === 'customs-release-status' && <CustomsReleaseStatusView />}
           </div>
         </CardContent>
       </Card>

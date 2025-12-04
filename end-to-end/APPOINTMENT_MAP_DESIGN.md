@@ -233,3 +233,4 @@ interface AppointmentMapViewProps {
 4. **性能测试**：验证大量预约时的渲染性能
 5. **响应式测试**：验证不同屏幕尺寸下的显示效果
 
+
