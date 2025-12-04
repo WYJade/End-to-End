@@ -23,9 +23,12 @@ import { POList } from '@/pages/POList'
 import { ShipmentException } from '@/pages/ShipmentException'
 import { OrderException } from '@/pages/OrderException'
 import { LTLFTLShipments } from '@/pages/LTLFTLShipments'
-import { LastMileDeliveries } from '@/pages/LastMileDeliveries'
+import { LastMileView } from '@/components/LastMileView'
+import { InboundView } from '@/components/InboundView'
+import { OutboundView } from '@/components/OutboundView'
+import { AppointmentView } from '@/components/AppointmentView'
 
-type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost' | 'purchase-orders' | 'shipment-exceptions' | 'order-exceptions' | 'ltl-ftl' | 'last-mile'
+type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost' | 'purchase-orders' | 'shipment-exceptions' | 'order-exceptions' | 'ltl-ftl' | 'last-mile' | 'inbound' | 'outbound' | 'appointment'
 
 export function Dashboard() {
   const [currentView, setCurrentView] = useState<ViewType>('map')
@@ -143,8 +146,6 @@ export function Dashboard() {
     setShowPOView(false)
     setShowExceptionView(false)
     setShowExceptionSummaryView(false)
-    setShowLTLFTLView(false)
-    setShowLastMileView(false)
     setShowInboundView(false)
     setShowOutboundView(false)
     setShowAppointmentView(false)
@@ -165,72 +166,25 @@ export function Dashboard() {
     setShowSalesOrdersView(false)
   }
 
-  // 处理Last Mile点击 - 在当前地图上显示Last Mile汇总面板
+  // 处理Last Mile点击 - 切换到Last Mile视图
   const handleLastMileClick = () => {
-    // 如果当前不在Map视图，先切换到Map视图
-    if (currentView !== 'map') {
-      setCurrentView('map')
-    }
-    // 唤醒Last Mile汇总弹窗，关闭其他弹窗
-    setShowLastMileView(true)
-    setShowCostView(false)
-    setShowPOView(false)
-    setShowExceptionView(false)
-    setShowExceptionSummaryView(false)
-    setShowSalesOrderView(false)
-    setShowLTLFTLView(false)
-    setShowInboundView(false)
-    setShowOutboundView(false)
+    setCurrentView('last-mile')
   }
 
   // 处理Inbound点击 - 在当前地图上显示Inbound汇总面板
+  // 处理Inbound点击 - 切换到Inbound视图
   const handleInboundClick = () => {
-    // 如果当前不在Map视图，先切换到Map视图
-    if (currentView !== 'map') {
-      setCurrentView('map')
-    }
-    // 唤醒Inbound汇总弹窗，关闭其他弹窗
-    setShowInboundView(true)
-    setShowCostView(false)
-    setShowPOView(false)
-    setShowExceptionView(false)
-    setShowExceptionSummaryView(false)
-    setShowSalesOrderView(false)
-    setShowOutboundView(false)
+    setCurrentView('inbound')
   }
 
-  // 处理Outbound点击 - 在当前地图上显示Outbound汇总面板
+  // 处理Outbound点击 - 切换到Outbound视图
   const handleOutboundClick = () => {
-    // 如果当前不在Map视图，先切换到Map视图
-    if (currentView !== 'map') {
-      setCurrentView('map')
-    }
-    // 唤醒Outbound汇总弹窗，关闭其他弹窗
-    setShowOutboundView(true)
-    setShowCostView(false)
-    setShowPOView(false)
-    setShowExceptionView(false)
-    setShowExceptionSummaryView(false)
-    setShowSalesOrderView(false)
-    setShowInboundView(false)
-    setShowAppointmentView(false)
+    setCurrentView('outbound')
   }
 
-  // 处理Appointment点击 - 在当前地图上显示Appointment视图
+  // 处理Appointment点击 - 切换到Appointment视图
   const handleAppointmentClick = () => {
-    // 如果当前不在Map视图，先切换到Map视图
-    if (currentView !== 'map') {
-      setCurrentView('map')
-    }
-    // 唤醒Appointment视图，关闭其他弹窗
-    setShowAppointmentView(true)
-    setShowCostView(false)
-    setShowPOView(false)
-    setShowExceptionView(false)
-    setShowExceptionSummaryView(false)
-    setShowSalesOrderView(false)
-    setShowInboundView(false)
-    setShowOutboundView(false)
+    setCurrentView('appointment')
   }
 
   return (
@@ -481,7 +435,9 @@ export function Dashboard() {
               <div className="space-y-1">
                 <button 
                   onClick={handleInboundClick}
-                  className="w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors"
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
+                    currentView === 'inbound' ? 'bg-blue-50 text-blue-600' : ''
+                  }`}
                 >
                   <ArrowRightCircle className="w-3.5 h-3.5 mr-2 text-blue-600 flex-shrink-0" />
                   <span>Inbound</span>
@@ -489,7 +445,9 @@ export function Dashboard() {
                 </button>
                 <button 
                   onClick={handleOutboundClick}
-                  className="w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors"
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
+                    currentView === 'outbound' ? 'bg-blue-50 text-blue-600' : ''
+                  }`}
                 >
                   <ArrowRightCircle className="w-3.5 h-3.5 mr-2 text-orange-600 flex-shrink-0 transform rotate-180" />
                   <span>Outbound</span>
@@ -497,7 +455,9 @@ export function Dashboard() {
                 </button>
                 <button 
                   onClick={handleAppointmentClick}
-                  className="w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors"
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
+                    currentView === 'appointment' ? 'bg-blue-50 text-blue-600' : ''
+                  }`}
                 >
                   <CheckCircle2 className="w-3.5 h-3.5 mr-2 text-green-600 flex-shrink-0" />
                   <span>Appointment</span>
@@ -726,11 +686,13 @@ export function Dashboard() {
               </div>
             )}
             
-            {currentView === 'last-mile' && (
-              <div className="absolute inset-0 z-30 bg-white">
-                <LastMileDeliveries />
-              </div>
-            )}
+            {currentView === 'last-mile' && <LastMileView />}
+            
+            {currentView === 'inbound' && <InboundView />}
+            
+            {currentView === 'outbound' && <OutboundView />}
+            
+            {currentView === 'appointment' && <AppointmentView />}
           </div>
         </CardContent>
       </Card>

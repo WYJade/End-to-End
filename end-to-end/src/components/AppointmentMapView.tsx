@@ -59,8 +59,6 @@ export function AppointmentMapView({
   const [mapScale, setMapScale] = useState(150)
   const [tooltipContent, setTooltipContent] = useState<string>('')
   const [tooltipPosition, setTooltipPosition] = useState<{ x: number; y: number } | null>(null)
-  const [showRoutes, setShowRoutes] = useState(true)
-  const [showLegend, setShowLegend] = useState(true)
   const [hoveredMarkerId, setHoveredMarkerId] = useState<string | null>(null)
   const mapRef = useRef<HTMLDivElement>(null)
 
@@ -192,7 +190,6 @@ export function AppointmentMapView({
 
   // 获取路线数据（仅 Inbound/Outbound）
   const routes = useMemo(() => {
-    if (!showRoutes) return []
     
     return appointments
       .filter(apt => {
@@ -226,7 +223,7 @@ export function AppointmentMapView({
           type: whApt.subType,
         }
       })
-  }, [appointments, showRoutes])
+  }, [appointments])
 
   // 统计信息
   const stats = useMemo(() => {
@@ -320,30 +317,6 @@ export function AppointmentMapView({
         </div>
       </div>
 
-      {/* Toolbar */}
-      <div className="absolute top-4 left-[220px] z-10 flex items-center gap-2">
-        <button
-          onClick={() => setShowRoutes(!showRoutes)}
-          className={`px-3 py-2 rounded-lg shadow-md text-sm font-medium transition-colors flex items-center gap-2 ${
-            showRoutes 
-              ? 'bg-blue-600 text-white hover:bg-blue-700' 
-              : 'bg-white text-gray-700 hover:bg-gray-50'
-          }`}
-        >
-          <Layers className={`w-4 h-4 ${showRoutes ? 'text-white' : 'text-gray-700'}`} />
-          {showRoutes ? 'Hide Routes' : 'Show Routes'}
-        </button>
-        <button
-          onClick={() => setShowLegend(!showLegend)}
-          className={`px-3 py-2 rounded-lg shadow-md text-sm font-medium transition-colors ${
-            showLegend 
-              ? 'bg-green-600 text-white hover:bg-green-700' 
-              : 'bg-white text-gray-700 hover:bg-gray-50'
-          }`}
-        >
-          {showLegend ? 'Hide Legend' : 'Show Legend'}
-        </button>
-      </div>
 
       {/* Zoom Controls */}
       <div className="absolute bottom-4 right-4 z-10 flex flex-col gap-2">
@@ -371,8 +344,7 @@ export function AppointmentMapView({
       </div>
 
       {/* Legend */}
-      {showLegend && (
-        <div className="absolute top-4 right-4 z-10 bg-white rounded-lg shadow-lg p-4 min-w-[220px]">
+      <div className="absolute top-4 right-4 z-10 bg-white rounded-lg shadow-lg p-4 min-w-[220px]">
           <h3 className="font-semibold text-gray-900 mb-3 text-sm">Legend</h3>
           <div className="space-y-2 text-xs">
             <div className="font-medium text-gray-700 mb-2">Warehouse Appointments</div>
@@ -394,7 +366,6 @@ export function AppointmentMapView({
             </div>
           </div>
         </div>
-      )}
 
       {/* Map */}
       <div className="w-full h-full flex items-center justify-center overflow-hidden">
@@ -425,7 +396,7 @@ export function AppointmentMapView({
         </Geographies>
 
         {/* Routes */}
-        {showRoutes && routes.map((route) => {
+        {routes.map((route) => {
           const routeStyle = getRouteStyle(route.status as AppointmentStatus)
           const isSelected = selectedAppointment?.id === route.appointmentId
           
