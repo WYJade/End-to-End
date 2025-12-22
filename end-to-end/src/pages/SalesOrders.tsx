@@ -15,6 +15,7 @@ export interface SalesOrderFilters {
     end: Date
   }
   searchQuery?: string
+  itemSearch?: string // Item/SKU 搜索
 }
 
 interface SalesOrdersProps {
@@ -41,6 +42,15 @@ export function SalesOrders({ embedded = false, onClose }: SalesOrdersProps = { 
     return Array.from(platforms).sort()
   }, [])
 
+  // 获取所有唯一的 SKU/Item 列表
+  const availableItems = useMemo(() => {
+    const items = new Set<string>()
+    mockSalesOrders.forEach(order => {
+      items.add(order.sku)
+    })
+    return Array.from(items).sort()
+  }, [])
+
   // 筛选后的订单列表
   const filteredOrders = useMemo(() => {
     let result = [...mockSalesOrders]
@@ -61,6 +71,11 @@ export function SalesOrders({ embedded = false, onClose }: SalesOrdersProps = { 
         const orderDate = new Date(order.orderDate)
         return orderDate >= filters.dateRange!.start && orderDate <= filters.dateRange!.end
       })
+    }
+
+    // Item/SKU 搜索筛选
+    if (filters.itemSearch && filters.itemSearch !== 'all') {
+      result = result.filter(order => order.sku === filters.itemSearch)
     }
 
     // 搜索筛选
@@ -102,6 +117,7 @@ export function SalesOrders({ embedded = false, onClose }: SalesOrdersProps = { 
             filters={filters}
             onFiltersChange={setFilters}
             availablePlatforms={availablePlatforms}
+            availableItems={availableItems}
           />
         )}
         

@@ -773,6 +773,179 @@ export const getCriticalExceptions = (): ExceptionRecord[] => {
 
 // ==================== Sales Orders ====================
 
+// 生成更多销售订单数据
+const generateAdditionalSalesOrders = (): SalesOrder[] => {
+  const additionalOrders: SalesOrder[] = []
+  const platforms: Array<'Amazon US' | 'Amazon EU' | 'Shopify' | 'eBay' | 'Walmart'> = ['Amazon US', 'Amazon EU', 'Shopify', 'eBay', 'Walmart']
+  const statuses: SalesOrderStatus[] = ['Pending', 'Processing', 'Shipped', 'In Transit', 'Out for Delivery', 'Delivered', 'Cancelled']
+  const fulfillmentMethods: Array<'FBA' | 'FBM' | 'Dropship'> = ['FBA', 'FBM', 'Dropship']
+  
+  // 主要城市坐标（用于生成订单）
+  const majorCities = [
+    { city: 'Los Angeles', state: 'CA', country: 'USA', coords: [-118.24, 33.74] },
+    { city: 'New York', state: 'NY', country: 'USA', coords: [-74.0, 40.7] },
+    { city: 'Chicago', state: 'IL', country: 'USA', coords: [-87.62, 41.88] },
+    { city: 'Houston', state: 'TX', country: 'USA', coords: [-95.36, 29.76] },
+    { city: 'Phoenix', state: 'AZ', country: 'USA', coords: [-112.07, 33.45] },
+    { city: 'Philadelphia', state: 'PA', country: 'USA', coords: [-75.16, 39.95] },
+    { city: 'San Antonio', state: 'TX', country: 'USA', coords: [-98.49, 29.42] },
+    { city: 'San Diego', state: 'CA', country: 'USA', coords: [-117.16, 32.72] },
+    { city: 'Dallas', state: 'TX', country: 'USA', coords: [-96.80, 32.78] },
+    { city: 'San Jose', state: 'CA', country: 'USA', coords: [-121.89, 37.34] },
+    { city: 'Austin', state: 'TX', country: 'USA', coords: [-97.74, 30.27] },
+    { city: 'Jacksonville', state: 'FL', country: 'USA', coords: [-81.66, 30.33] },
+    { city: 'San Francisco', state: 'CA', country: 'USA', coords: [-122.42, 37.77] },
+    { city: 'Columbus', state: 'OH', country: 'USA', coords: [-82.99, 39.96] },
+    { city: 'Fort Worth', state: 'TX', country: 'USA', coords: [-97.33, 32.76] },
+    { city: 'Charlotte', state: 'NC', country: 'USA', coords: [-80.84, 35.23] },
+    { city: 'Seattle', state: 'WA', country: 'USA', coords: [-122.33, 47.61] },
+    { city: 'Denver', state: 'CO', country: 'USA', coords: [-104.99, 39.74] },
+    { city: 'Washington', state: 'DC', country: 'USA', coords: [-77.04, 38.91] },
+    { city: 'Boston', state: 'MA', country: 'USA', coords: [-71.06, 42.36] },
+    { city: 'El Paso', state: 'TX', country: 'USA', coords: [-106.48, 31.76] },
+    { city: 'Detroit', state: 'MI', country: 'USA', coords: [-83.05, 42.33] },
+    { city: 'Nashville', state: 'TN', country: 'USA', coords: [-86.78, 36.17] },
+    { city: 'Portland', state: 'OR', country: 'USA', coords: [-122.68, 45.52] },
+    { city: 'Oklahoma City', state: 'OK', country: 'USA', coords: [-97.52, 35.47] },
+    { city: 'Las Vegas', state: 'NV', country: 'USA', coords: [-115.17, 36.11] },
+    { city: 'Memphis', state: 'TN', country: 'USA', coords: [-90.05, 35.15] },
+    { city: 'Louisville', state: 'KY', country: 'USA', coords: [-85.76, 38.25] },
+    { city: 'Baltimore', state: 'MD', country: 'USA', coords: [-76.61, 39.29] },
+    { city: 'Milwaukee', state: 'WI', country: 'USA', coords: [-87.91, 43.04] },
+  ]
+  
+  const warehouses = [
+    { name: 'Los Angeles Distribution Center', coords: [-118.24, 33.74] },
+    { name: 'New York Warehouse', coords: [-74.0, 40.7] },
+    { name: 'Chicago Distribution Center', coords: [-87.62, 41.88] },
+    { name: 'Dallas Fulfillment Center', coords: [-96.80, 32.78] },
+  ]
+  
+  const skus = [
+    { sku: 'SKU-001', productName: 'Wireless Mouse', price: 24.99 },
+    { sku: 'SKU-002', productName: 'USB Cable', price: 9.99 },
+    { sku: 'SKU-003', productName: 'Bluetooth Speaker', price: 59.99 },
+    { sku: 'SKU-004', productName: 'Phone Case', price: 14.99 },
+    { sku: 'SKU-005', productName: 'Screen Protector', price: 5.99 },
+    { sku: 'SKU-006', productName: 'Power Bank', price: 34.99 },
+    { sku: 'SKU-007', productName: 'Keyboard', price: 45.99 },
+    { sku: 'SKU-008', productName: 'Webcam', price: 79.99 },
+    { sku: 'SKU-009', productName: 'USB Hub', price: 19.99 },
+    { sku: 'SKU-010', productName: 'Monitor Stand', price: 49.99 },
+  ]
+  
+  const firstNames = ['John', 'Jane', 'Michael', 'Sarah', 'David', 'Emily', 'Robert', 'Jessica', 'William', 'Ashley', 'James', 'Amanda', 'Christopher', 'Melissa', 'Daniel', 'Michelle', 'Matthew', 'Kimberly', 'Anthony', 'Amy']
+  const lastNames = ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis', 'Rodriguez', 'Martinez', 'Hernandez', 'Lopez', 'Wilson', 'Anderson', 'Thomas', 'Taylor', 'Moore', 'Jackson', 'Martin', 'Lee']
+  
+  // 生成过去60天的订单
+  const today = new Date()
+  for (let i = 0; i < 92; i++) {
+    const orderDate = new Date(today)
+    orderDate.setDate(orderDate.getDate() - i)
+    
+    // 每天生成1-3个订单
+    const ordersPerDay = Math.floor(Math.random() * 3) + 1
+    for (let j = 0; j < ordersPerDay; j++) {
+      const orderId = `so-${String(9 + additionalOrders.length + 1).padStart(3, '0')}`
+      const platform = platforms[Math.floor(Math.random() * platforms.length)]
+      const status = statuses[Math.floor(Math.random() * statuses.length)]
+      const skuData = skus[Math.floor(Math.random() * skus.length)]
+      const quantity = Math.floor(Math.random() * 5) + 1
+      const fulfillmentMethod = fulfillmentMethods[Math.floor(Math.random() * fulfillmentMethods.length)]
+      
+      // 随机选择仓库和目的地
+      const warehouse = warehouses[Math.floor(Math.random() * warehouses.length)]
+      const destination = majorCities[Math.floor(Math.random() * majorCities.length)]
+      
+      // 生成客户信息
+      const firstName = firstNames[Math.floor(Math.random() * firstNames.length)]
+      const lastName = lastNames[Math.floor(Math.random() * lastNames.length)]
+      const customerName = `${firstName} ${lastName}`
+      
+      // 生成订单号
+      const orderNumber = platform === 'Amazon US' ? `AMZ-US-${Math.floor(Math.random() * 900000) + 100000}`
+        : platform === 'Amazon EU' ? `AMZ-EU-${Math.floor(Math.random() * 900000) + 100000}`
+        : platform === 'Shopify' ? `SHP-${Math.floor(Math.random() * 900000) + 100000}`
+        : platform === 'eBay' ? `EBAY-${Math.floor(Math.random() * 900000) + 100000}`
+        : `WMT-${Math.floor(Math.random() * 900000) + 100000}`
+      
+      const orderDateStr = orderDate.toISOString()
+      const expectedShipDate = new Date(orderDate)
+      expectedShipDate.setDate(expectedShipDate.getDate() + Math.floor(Math.random() * 7) + 3)
+      
+      const order: SalesOrder = {
+        id: orderId,
+        orderNumber,
+        platform,
+        sku: skuData.sku,
+        productName: skuData.productName,
+        quantity,
+        unitPrice: skuData.price,
+        totalAmount: skuData.price * quantity,
+        status,
+        orderDate: orderDateStr,
+        expectedShipDate: expectedShipDate.toISOString().split('T')[0],
+        fulfillmentMethod,
+        warehouseLocation: warehouse.name,
+        warehouseCoordinates: warehouse.coords,
+        eta: new Date(expectedShipDate.getTime() + (Math.random() * 5 + 2) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        carrier: ['UPS Ground', 'FedEx Ground', 'USPS Priority', 'Amazon Logistics', 'DHL eCommerce', 'XPO Logistics'][Math.floor(Math.random() * 6)],
+        customer: {
+          name: customerName,
+          address: `${Math.floor(Math.random() * 9999) + 1} ${['Main St', 'Oak Ave', 'Pine St', 'Elm St', 'Maple Dr', 'Cedar Ln'][Math.floor(Math.random() * 6)]}, ${destination.city}, ${destination.state} ${String(Math.floor(Math.random() * 90000) + 10000)}`,
+          coordinates: destination.coords
+        },
+        originLocation: {
+          city: warehouse.name.includes('Los Angeles') ? 'Los Angeles' : warehouse.name.includes('New York') ? 'New York' : warehouse.name.includes('Chicago') ? 'Chicago' : 'Dallas',
+          state: warehouse.name.includes('Los Angeles') ? 'CA' : warehouse.name.includes('New York') ? 'NY' : warehouse.name.includes('Chicago') ? 'IL' : 'TX',
+          country: 'USA',
+          coordinates: warehouse.coords
+        },
+        destinationLocation: {
+          city: destination.city,
+          state: destination.state,
+          country: destination.country,
+          coordinates: destination.coords
+        },
+        outboundWarehouse: {
+          id: `W-${String(Math.floor(Math.random() * 4) + 1).padStart(3, '0')}`,
+          name: warehouse.name,
+          location: `${warehouse.name.includes('Los Angeles') ? 'Los Angeles' : warehouse.name.includes('New York') ? 'New York' : warehouse.name.includes('Chicago') ? 'Chicago' : 'Dallas'}, ${warehouse.name.includes('Los Angeles') ? 'CA' : warehouse.name.includes('New York') ? 'NY' : warehouse.name.includes('Chicago') ? 'IL' : 'TX'}`,
+          coordinates: warehouse.coords
+        },
+        outboundDate: expectedShipDate.toISOString().split('T')[0],
+        outboundTime: `${String(Math.floor(Math.random() * 12) + 8).padStart(2, '0')}:${String(Math.floor(Math.random() * 60)).padStart(2, '0')}`
+      }
+      
+      // 如果已发货，添加实际发货日期和跟踪号
+      if (status !== 'Pending' && status !== 'Processing') {
+        order.actualShipDate = expectedShipDate.toISOString().split('T')[0]
+        order.trackingNumber = `1Z${Math.random().toString().substring(2, 11)}${Math.random().toString().substring(2, 11)}`
+      }
+      
+      // 如果在运输中，添加当前位置
+      if (status === 'In Transit' || status === 'Out for Delivery') {
+        const midCities = majorCities.filter(c => 
+          c.city !== destination.city && 
+          c.city !== (warehouse.name.includes('Los Angeles') ? 'Los Angeles' : warehouse.name.includes('New York') ? 'New York' : warehouse.name.includes('Chicago') ? 'Chicago' : 'Dallas')
+        )
+        const currentCity = midCities[Math.floor(Math.random() * midCities.length)]
+        order.currentLocation = {
+          city: currentCity.city,
+          state: currentCity.state,
+          country: currentCity.country,
+          coordinates: currentCity.coords
+        }
+      }
+      
+      additionalOrders.push(order)
+    }
+  }
+  
+  return additionalOrders
+}
+
+// 合并原始订单和生成的订单
 export const mockSalesOrders: SalesOrder[] = [
   {
     id: 'so-001',
@@ -975,11 +1148,25 @@ export const mockSalesOrders: SalesOrder[] = [
     expectedShipDate: '2024-12-11',
     fulfillmentMethod: 'FBM',
     warehouseLocation: 'New York Warehouse',
+    warehouseCoordinates: [-74.0, 40.7],
     eta: '2024-12-13',
     carrier: 'USPS Priority',
     customer: {
       name: 'Michael Brown',
-      address: '789 Pine St, Chicago, IL 60601'
+      address: '789 Pine St, Chicago, IL 60601',
+      coordinates: [-87.62, 41.88]
+    },
+    originLocation: {
+      city: 'New York',
+      state: 'NY',
+      country: 'USA',
+      coordinates: [-74.0, 40.7]
+    },
+    destinationLocation: {
+      city: 'Chicago',
+      state: 'IL',
+      country: 'USA',
+      coordinates: [-87.62, 41.88]
     }
   },
   {
@@ -996,6 +1183,7 @@ export const mockSalesOrders: SalesOrder[] = [
     expectedShipDate: '2024-12-08',
     fulfillmentMethod: 'FBA',
     warehouseLocation: 'Amazon FBA Warehouse - LAX5',
+    warehouseCoordinates: [-118.24, 33.74],
     eta: '2024-12-10',
     carrier: 'Amazon Logistics',
     trackingNumber: '1Z999AA10987654321'
@@ -1014,6 +1202,7 @@ export const mockSalesOrders: SalesOrder[] = [
     expectedShipDate: '2024-12-09',
     fulfillmentMethod: 'Dropship',
     warehouseLocation: 'Third-party Fulfillment - CA',
+    warehouseCoordinates: [-118.24, 33.74],
     eta: '2024-12-14',
     carrier: 'DHL eCommerce'
   },
@@ -1031,14 +1220,29 @@ export const mockSalesOrders: SalesOrder[] = [
     expectedShipDate: '2024-12-10',
     fulfillmentMethod: 'FBM',
     warehouseLocation: 'Los Angeles Distribution Center',
+    warehouseCoordinates: [-118.24, 33.74],
     eta: '2024-12-12',
     carrier: 'UPS Ground',
     trackingNumber: '1Z999AA10555666777',
     customer: {
       name: 'Emily Davis',
-      address: '321 Elm St, Seattle, WA 98101'
+      address: '321 Elm St, Seattle, WA 98101',
+      coordinates: [-122.33, 47.61]
+    },
+    originLocation: {
+      city: 'Los Angeles',
+      state: 'CA',
+      country: 'USA',
+      coordinates: [-118.24, 33.74]
+    },
+    destinationLocation: {
+      city: 'Seattle',
+      state: 'WA',
+      country: 'USA',
+      coordinates: [-122.33, 47.61]
     }
   },
+  ...generateAdditionalSalesOrders(),
 ]
 
 // 根据 ID 获取 Sales Order

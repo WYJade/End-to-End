@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
-import { Package, Ship, Warehouse, AlertTriangle, TrendingUp, ArrowRight, ShoppingCart, Truck, DollarSign, CheckCircle2, ArrowRightCircle, FileCheck, MapPin, RefreshCw, ArrowLeftCircle } from 'lucide-react'
+import { Package, Ship, Warehouse, AlertTriangle, TrendingUp, ArrowRight, ShoppingCart, Truck, DollarSign, CheckCircle2, ArrowRightCircle, FileCheck, MapPin, RefreshCw, ArrowLeftCircle, Calendar } from 'lucide-react'
 import { mockDashboardStats, mockPOs, mockShipments, mockMarketplaceStock } from '@/data/mockData'
 import { mockReplenishmentItems, getCriticalReplenishment, getCriticalExceptions, mockCustomsData, mockDrayageData, mockInventorySyncData, mockSalesOrders } from '@/data/mockDataExtended'
 import { StatusBadge } from '@/components/StatusBadge'
@@ -31,8 +31,9 @@ import { DemurrageDetentionView } from '@/components/DemurrageDetentionView'
 import { DrayageView } from '@/components/DrayageView'
 import { HoldOrExamView } from '@/components/HoldOrExamView'
 import { CustomsReleaseStatusView } from '@/components/CustomsReleaseStatusView'
+import { CargoReadyDateExceptionView } from '@/components/CargoReadyDateExceptionView'
 
-type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost' | 'purchase-orders' | 'shipment-exceptions' | 'order-exceptions' | 'ltl-ftl' | 'last-mile' | 'inbound' | 'outbound' | 'appointment' | 'demurrage-detention' | 'drayage' | 'hold-or-exam' | 'customs-release-status'
+type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost' | 'purchase-orders' | 'shipment-exceptions' | 'order-exceptions' | 'ltl-ftl' | 'last-mile' | 'inbound' | 'outbound' | 'appointment' | 'demurrage-detention' | 'drayage' | 'hold-or-exam' | 'customs-release-status' | 'cargo-ready-date-exception'
 
 export function Dashboard() {
   const [currentView, setCurrentView] = useState<ViewType>('map')
@@ -209,6 +210,11 @@ export function Dashboard() {
   // 处理Customs Release Status点击 - 切换到Customs Release Status视图
   const handleCustomsReleaseStatusClick = () => {
     setCurrentView('customs-release-status')
+  }
+
+  // 处理Cargo Ready Date Exception点击 - 切换到Cargo Ready Date Exception视图
+  const handleCargoReadyDateExceptionClick = () => {
+    setCurrentView('cargo-ready-date-exception')
   }
 
   return (
@@ -456,6 +462,16 @@ export function Dashboard() {
                   <CheckCircle2 className="w-3.5 h-3.5 mr-2 text-green-600 flex-shrink-0" />
                   <span>Customs Release Status</span>
                   <span className="ml-auto text-xs text-gray-500">{mockCustomsData.customsInProgress}</span>
+                </button>
+                <button 
+                  onClick={handleCargoReadyDateExceptionClick}
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
+                    currentView === 'cargo-ready-date-exception' ? 'bg-blue-50 text-blue-600' : ''
+                  }`}
+                >
+                  <Calendar className="w-3.5 h-3.5 mr-2 text-orange-600 flex-shrink-0" />
+                  <span>Cargo Ready Date Exception</span>
+                  <span className="ml-auto text-xs text-red-600">8</span>
                 </button>
                 <button 
                   onClick={handleExceptionClick}
@@ -745,6 +761,8 @@ export function Dashboard() {
             {currentView === 'hold-or-exam' && <HoldOrExamView />}
             
             {currentView === 'customs-release-status' && <CustomsReleaseStatusView />}
+            
+            {currentView === 'cargo-ready-date-exception' && <CargoReadyDateExceptionView />}
           </div>
         </CardContent>
       </Card>
