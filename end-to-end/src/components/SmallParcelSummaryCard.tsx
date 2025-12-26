@@ -29,8 +29,8 @@ export function SmallParcelSummaryCard({ onClick }: SmallParcelSummaryCardProps)
             <Package className="w-5 h-5 text-primary-foreground" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-primary">Small Parcel</h3>
-            <p className="text-sm text-secondary">包裹配送管理</p>
+            <h3 className="text-base font-semibold text-primary">Last Mile</h3>
+            <p className="text-sm text-secondary">最后一公里配送</p>
           </div>
         </div>
         

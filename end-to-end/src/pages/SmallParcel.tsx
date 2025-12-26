@@ -10,6 +10,9 @@ export function SmallParcel() {
   const [viewMode, setViewMode] = useState<ViewMode>('map')
   const availableViews: ViewMode[] = ['map', 'list', 'report']
   
+  // Business perspective state
+  const [currentPerspective, setCurrentPerspective] = useState<'operations' | 'fulfillment' | 'coverage'>('operations')
+  
   const [filters, setFilters] = useState<SmallParcelFilters>({
     dateRange: {
       start: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
@@ -109,6 +112,8 @@ export function SmallParcel() {
             availableCarriers={availableCarriers}
             availableWarehouses={availableWarehouses}
             dashboardData={dashboardData}
+            currentPerspective={currentPerspective}
+            onPerspectiveChange={setCurrentPerspective}
           />
         )}
         

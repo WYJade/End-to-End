@@ -19,7 +19,6 @@ import { Appointments } from './pages/Appointments'
 import SalesOrders from './pages/SalesOrders'
 import { InventoryCost } from './pages/InventoryCost'
 import { LTLFTLShipments } from './pages/LTLFTLShipments'
-import { LastMileView } from './components/LastMileView'
 import { ShipmentException } from './pages/ShipmentException'
 import { OrderException } from './pages/OrderException'
 import { SmallParcel } from './pages/SmallParcel'
@@ -40,7 +39,7 @@ function App() {
         <Route path="/warehouse/outbound" element={<OutboundPlans />} />
         <Route path="/warehouse/outbound/:id" element={<OutboundPlanDetailPage />} />
         <Route path="/outbound/ltl-ftl" element={<LTLFTLShipments />} />
-        <Route path="/outbound/last-mile" element={<LastMileView />} />
+        <Route path="/outbound/last-mile" element={<SmallParcel />} />
         <Route path="/outbound/small-parcel" element={<SmallParcel />} />
         <Route path="/appointments" element={<Appointments />} />
         <Route path="/sales-orders" element={<SalesOrders />} />

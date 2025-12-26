@@ -23,7 +23,6 @@ import { POList } from '@/pages/POList'
 import { ShipmentException } from '@/pages/ShipmentException'
 import { OrderException } from '@/pages/OrderException'
 import { LTLFTLShipments } from '@/pages/LTLFTLShipments'
-import { LastMileView } from '@/components/LastMileView'
 import { InboundView } from '@/components/InboundView'
 import { OutboundView } from '@/components/OutboundView'
 import { AppointmentView } from '@/components/AppointmentView'
@@ -36,7 +35,7 @@ import { SmallParcel } from '@/pages/SmallParcel'
 import { SmallParcelSummaryCard } from '@/components/SmallParcelSummaryCard'
 import { SmallParcelPanelSummary } from '@/components/SmallParcelPanelSummary'
 
-type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost' | 'purchase-orders' | 'shipment-exceptions' | 'order-exceptions' | 'ltl-ftl' | 'last-mile' | 'small-parcel' | 'inbound' | 'outbound' | 'appointment' | 'demurrage-detention' | 'drayage' | 'hold-or-exam' | 'customs-release-status' | 'cargo-ready-date-exception'
+type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost' | 'purchase-orders' | 'shipment-exceptions' | 'order-exceptions' | 'ltl-ftl' | 'small-parcel' | 'inbound' | 'outbound' | 'appointment' | 'demurrage-detention' | 'drayage' | 'hold-or-exam' | 'customs-release-status' | 'cargo-ready-date-exception'
 
 export function Dashboard() {
   const [currentView, setCurrentView] = useState<ViewType>('map')
@@ -175,9 +174,20 @@ export function Dashboard() {
     setShowSalesOrdersView(false)
   }
 
-  // 处理Last Mile点击 - 切换到Last Mile视图
+  // 处理Last Mile点击 - 切换到Small Parcel视图（新设计的Last Mile就是Small Parcel）
   const handleLastMileClick = () => {
-    setCurrentView('last-mile')
+    setCurrentView('small-parcel')
+    // 关闭所有面板
+    setShowExceptionView(false)
+    setShowCostView(false)
+    setShowPOView(false)
+    setShowExceptionSummaryView(false)
+    setShowSalesOrderView(false)
+    setShowInboundView(false)
+    setShowOutboundView(false)
+    setShowAppointmentView(false)
+    setShowSalesOrdersView(false)
+    setShowSmallParcelView(false)
   }
 
   // 处理Small Parcel点击 - 切换到Small Parcel视图
@@ -257,117 +267,16 @@ export function Dashboard() {
   }
 
   return (
-    <div className="h-full flex flex-col space-y-4">
-
-      {/* Quick Stats Grid - Customs & Warehouse Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 gap-4 flex-shrink-0">
-        {/* Total Entry Value */}
-        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-          <CardContent className="p-4">
-            <div className="flex items-center mb-3">
-              <DollarSign className="w-5 h-5 text-green-600 mr-2" />
-              <p className="text-sm font-medium text-gray-700">Total Entry Value</p>
-            </div>
-            <h3 className="text-2xl font-bold text-gray-900">$485K</h3>
-            <div className="mt-2 pt-2 border-t border-gray-200">
-              <p className="text-xs text-green-600 flex items-center">
-                <TrendingUp className="w-3 h-3 mr-1" />
-                +12% vs last month
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Total Duties and Fees */}
-        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-          <CardContent className="p-4">
-            <div className="flex items-center mb-3">
-              <FileCheck className="w-5 h-5 text-orange-600 mr-2" />
-              <p className="text-sm font-medium text-gray-700">Total Duties & Fees</p>
-            </div>
-            <h3 className="text-2xl font-bold text-gray-900">$42.8K</h3>
-            <div className="mt-2 pt-2 border-t border-gray-200">
-              <p className="text-xs text-gray-600">
-                8.8% of entry value
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Total Entry Count */}
-        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-          <CardContent className="p-4">
-            <div className="flex items-center mb-3">
-              <Package className="w-5 h-5 text-blue-600 mr-2" />
-              <p className="text-sm font-medium text-gray-700">Total Entry Count</p>
-            </div>
-            <h3 className="text-2xl font-bold text-gray-900">{stats.totalPOs}</h3>
-            <div className="mt-2 pt-2 border-t border-gray-200">
-              <p className="text-xs text-blue-600">
-                {mockCustomsData.customsInProgress} pending clearance
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* HTS Codes */}
-        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-          <CardContent className="p-4">
-            <div className="flex items-center mb-3">
-              <FileCheck className="w-5 h-5 text-purple-600 mr-2" />
-              <p className="text-sm font-medium text-gray-700">HTS Codes</p>
-            </div>
-            <h3 className="text-2xl font-bold text-gray-900">156</h3>
-            <div className="mt-2 pt-2 border-t border-gray-200">
-              <p className="text-xs text-gray-600">
-                Across {mockMarketplaceStock.length} SKUs
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Countries of Origin */}
-        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-          <CardContent className="p-4">
-            <div className="flex items-center mb-3">
-              <MapPin className="w-5 h-5 text-cyan-600 mr-2" />
-              <p className="text-sm font-medium text-gray-700">Countries of Origin</p>
-            </div>
-            <h3 className="text-2xl font-bold text-gray-900">8</h3>
-            <div className="mt-2 pt-2 border-t border-gray-200">
-              <p className="text-xs text-gray-600">
-                CN, VN, IN, TH, ID, MY, BD, KH
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Warehouse */}
-        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-          <CardContent className="p-4">
-            <div className="flex items-center mb-3">
-              <Warehouse className="w-5 h-5 text-indigo-600 mr-2" />
-              <p className="text-sm font-medium text-gray-700">Warehouse</p>
-            </div>
-            <h3 className="text-2xl font-bold text-gray-900">{stats.pendingReceiving}</h3>
-            <div className="mt-2 pt-2 border-t border-gray-200">
-              <p className="text-xs text-green-600">
-                {stats.completedShipments} completed
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Small Parcel Summary Card */}
-        <SmallParcelSummaryCard onClick={handleSmallParcelClick} />
-      </div>
+    <div className="h-full flex flex-col gap-4">
 
       {/* Global Shipment Map with Left Sidebar - Unified Card */}
       <Card className="flex-1 min-h-0 flex flex-col">
-        <CardContent className="p-0 flex-1 flex gap-0 min-h-0">
-          {/* Left Sidebar - Different Perspectives - Unified Border */}
-          {/* 左侧导航栏始终显示，不因Cost或Exception视图而隐藏 */}
-          <div className="w-72 bg-white border-r border-gray-200 overflow-y-auto flex-shrink-0">
+        <CardContent className="p-0 flex-1 flex flex-col gap-0 min-h-0">
+          {/* Map and Sidebar Container */}
+          <div className="flex-1 flex gap-0 min-h-0">
+            {/* Left Sidebar - Different Perspectives - Unified Border */}
+            {/* 左侧导航栏始终显示，不因Cost或Exception视图而隐藏 */}
+            <div className="w-72 bg-white border-r border-gray-200 overflow-y-auto flex-shrink-0">
             {/* Shipment Perspective */}
             <div className="px-4 py-3 border-b border-gray-200">
               <div className="flex items-center mb-2">
@@ -593,32 +502,12 @@ export function Dashboard() {
                 <button 
                   onClick={handleLastMileClick}
                   className={`w-full flex items-center text-xs text-gray-700 hover:text-green-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
-                    currentView === 'last-mile' ? 'bg-green-50 text-green-600' : ''
+                    currentView === 'small-parcel' ? 'bg-green-50 text-green-600' : ''
                   }`}
                 >
                   <MapPin className="w-3.5 h-3.5 mr-2 text-green-600 flex-shrink-0" />
                   <span>Last Mile</span>
                   <span className="ml-auto text-xs text-gray-500">5</span>
-                </button>
-                <button 
-                  onClick={handleSmallParcelClick}
-                  className={`w-full flex items-center text-xs text-gray-700 hover:text-purple-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
-                    currentView === 'small-parcel' ? 'bg-purple-50 text-purple-600' : ''
-                  }`}
-                >
-                  <Package className="w-3.5 h-3.5 mr-2 text-purple-600 flex-shrink-0" />
-                  <span>Small Parcel</span>
-                  <span className="ml-auto text-xs text-gray-500">100</span>
-                </button>
-                <button 
-                  onClick={handleSmallParcelPanelClick}
-                  className={`w-full flex items-center text-xs text-gray-700 hover:text-purple-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
-                    currentView === 'map' && showSmallParcelView ? 'bg-purple-50 text-purple-600' : ''
-                  }`}
-                >
-                  <MapPin className="w-3.5 h-3.5 mr-2 text-purple-600 flex-shrink-0" />
-                  <span>Small Parcel Map</span>
-                  <span className="ml-auto text-xs text-gray-500">📊</span>
                 </button>
               </div>
             </div>
@@ -821,8 +710,6 @@ export function Dashboard() {
               </div>
             )}
             
-            {currentView === 'last-mile' && <LastMileView />}
-            
             {currentView === 'small-parcel' && (
               <div className="absolute inset-0 z-30 bg-white">
                 <SmallParcel />
@@ -845,8 +732,126 @@ export function Dashboard() {
             
             {currentView === 'cargo-ready-date-exception' && <CargoReadyDateExceptionView />}
           </div>
+          </div>
         </CardContent>
       </Card>
+
+      {/* Quick Stats Grid - Independent Summary Section Below GIS Map */}
+      <div className="flex-shrink-0 bg-gradient-to-br from-gray-50 to-blue-50 rounded-xl p-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 gap-3">
+          {/* Total Entry Value */}
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer border-l-4 border-l-green-500">
+            <CardContent className="p-3">
+              <div className="flex items-center mb-2">
+                <div className="p-1.5 bg-green-100 rounded-lg mr-2">
+                  <DollarSign className="w-4 h-4 text-green-600" />
+                </div>
+                <p className="text-xs font-semibold text-gray-700">Total Entry Value</p>
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-1.5">$485K</h3>
+              <div className="pt-1.5 border-t border-gray-200">
+                <p className="text-xs text-green-600 flex items-center font-medium">
+                  <TrendingUp className="w-3 h-3 mr-1" />
+                  +12% vs last month
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Total Duties and Fees */}
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer border-l-4 border-l-orange-500">
+            <CardContent className="p-3">
+              <div className="flex items-center mb-2">
+                <div className="p-1.5 bg-orange-100 rounded-lg mr-2">
+                  <FileCheck className="w-4 h-4 text-orange-600" />
+                </div>
+                <p className="text-xs font-semibold text-gray-700">Total Duties & Fees</p>
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-1.5">$42.8K</h3>
+              <div className="pt-1.5 border-t border-gray-200">
+                <p className="text-xs text-gray-600 font-medium">
+                  8.8% of entry value
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Total Entry Count */}
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer border-l-4 border-l-blue-500">
+            <CardContent className="p-3">
+              <div className="flex items-center mb-2">
+                <div className="p-1.5 bg-blue-100 rounded-lg mr-2">
+                  <Package className="w-4 h-4 text-blue-600" />
+                </div>
+                <p className="text-xs font-semibold text-gray-700">Total Entry Count</p>
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-1.5">{stats.totalPOs}</h3>
+              <div className="pt-1.5 border-t border-gray-200">
+                <p className="text-xs text-blue-600 font-medium">
+                  {mockCustomsData.customsInProgress} pending clearance
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* HTS Codes */}
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer border-l-4 border-l-purple-500">
+            <CardContent className="p-3">
+              <div className="flex items-center mb-2">
+                <div className="p-1.5 bg-purple-100 rounded-lg mr-2">
+                  <FileCheck className="w-4 h-4 text-purple-600" />
+                </div>
+                <p className="text-xs font-semibold text-gray-700">HTS Codes</p>
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-1.5">156</h3>
+              <div className="pt-1.5 border-t border-gray-200">
+                <p className="text-xs text-gray-600 font-medium">
+                  Across {mockMarketplaceStock.length} SKUs
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Countries of Origin */}
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer border-l-4 border-l-cyan-500">
+            <CardContent className="p-3">
+              <div className="flex items-center mb-2">
+                <div className="p-1.5 bg-cyan-100 rounded-lg mr-2">
+                  <MapPin className="w-4 h-4 text-cyan-600" />
+                </div>
+                <p className="text-xs font-semibold text-gray-700">Countries of Origin</p>
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-1.5">8</h3>
+              <div className="pt-1.5 border-t border-gray-200">
+                <p className="text-xs text-gray-600 font-medium">
+                  CN, VN, IN, TH, ID, MY, BD, KH
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Warehouse */}
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer border-l-4 border-l-indigo-500">
+            <CardContent className="p-3">
+              <div className="flex items-center mb-2">
+                <div className="p-1.5 bg-indigo-100 rounded-lg mr-2">
+                  <Warehouse className="w-4 h-4 text-indigo-600" />
+                </div>
+                <p className="text-xs font-semibold text-gray-700">Warehouse</p>
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-1.5">{stats.pendingReceiving}</h3>
+              <div className="pt-1.5 border-t border-gray-200">
+                <p className="text-xs text-green-600 font-medium">
+                  {stats.completedShipments} completed
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Last Mile Summary Card */}
+          <SmallParcelSummaryCard onClick={handleSmallParcelClick} />
+        </div>
+      </div>
     </div>
   )
 }
