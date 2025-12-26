@@ -7,7 +7,8 @@ import {
   ChevronRight,
   Truck,
   AlertTriangle,
-  DollarSign
+  DollarSign,
+  Package
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -23,6 +24,7 @@ interface NavigationItem {
 
 const navigation: NavigationItem[] = [
   { name: 'End to End', href: '/', icon: Truck },
+  // { name: 'Small Parcel', href: '/outbound/small-parcel', icon: Package },
 ]
 
 export function Layout({ children }: LayoutProps) {

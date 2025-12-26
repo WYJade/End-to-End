@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { ComposableMap, Geographies, Geography, Line, Marker, ZoomableGroup } from 'react-simple-maps'
-import { Ship, MapPin, Search, X, Package, Calendar, AlertCircle, FileText, ExternalLink, ShoppingCart, DollarSign, Truck } from 'lucide-react'
+import { Ship, MapPin, X, Package, Calendar, AlertCircle, AlertTriangle, FileText, DollarSign } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { Link } from 'react-router-dom'
@@ -636,7 +636,10 @@ export function ShipmentMap({
     
     // 最后尝试通过 shipmentNumber 模糊匹配
     if (!shipment) {
-      shipment = Object.values(shipmentDetails).find(s => s.id === shipmentId)
+      const foundShipment = Object.values(shipmentDetails).find(s => s.id === shipmentId)
+      if (foundShipment) {
+        shipment = foundShipment
+      }
     }
     
     if (shipment) {
@@ -1272,7 +1275,6 @@ export function ShipmentMap({
                     if (shipment) {
                       setSelectedShipment(shipment)
                       setSelectedRoute(route.shipmentNumber)
-                      setSearchQuery(route.shipmentNumber)
                     }
                   }}
                   style={{ cursor: 'pointer' }}

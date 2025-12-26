@@ -32,8 +32,11 @@ import { DrayageView } from '@/components/DrayageView'
 import { HoldOrExamView } from '@/components/HoldOrExamView'
 import { CustomsReleaseStatusView } from '@/components/CustomsReleaseStatusView'
 import { CargoReadyDateExceptionView } from '@/components/CargoReadyDateExceptionView'
+import { SmallParcel } from '@/pages/SmallParcel'
+import { SmallParcelSummaryCard } from '@/components/SmallParcelSummaryCard'
+import { SmallParcelPanelSummary } from '@/components/SmallParcelPanelSummary'
 
-type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost' | 'purchase-orders' | 'shipment-exceptions' | 'order-exceptions' | 'ltl-ftl' | 'last-mile' | 'inbound' | 'outbound' | 'appointment' | 'demurrage-detention' | 'drayage' | 'hold-or-exam' | 'customs-release-status' | 'cargo-ready-date-exception'
+type ViewType = 'map' | 'location' | 'milestones' | 'exceptions' | 'inventory-cost' | 'purchase-orders' | 'shipment-exceptions' | 'order-exceptions' | 'ltl-ftl' | 'last-mile' | 'small-parcel' | 'inbound' | 'outbound' | 'appointment' | 'demurrage-detention' | 'drayage' | 'hold-or-exam' | 'customs-release-status' | 'cargo-ready-date-exception'
 
 export function Dashboard() {
   const [currentView, setCurrentView] = useState<ViewType>('map')
@@ -50,6 +53,7 @@ export function Dashboard() {
   const [showOutboundView, setShowOutboundView] = useState(false) // Outbound汇总视图状态
   const [showAppointmentView, setShowAppointmentView] = useState(false) // Appointment视图状态
   const [showSalesOrdersView, setShowSalesOrdersView] = useState(false) // Sales Orders视图状态
+  const [showSmallParcelView, setShowSmallParcelView] = useState(false) // Small Parcel汇总视图状态
   const [selectedInboundId, setSelectedInboundId] = useState<string | null>(null) // 选中的Inbound ID
   const [selectedOutboundId, setSelectedOutboundId] = useState<string | null>(null) // 选中的Outbound ID
   const stats = mockDashboardStats
@@ -176,6 +180,41 @@ export function Dashboard() {
     setCurrentView('last-mile')
   }
 
+  // 处理Small Parcel点击 - 切换到Small Parcel视图
+  const handleSmallParcelClick = () => {
+    setCurrentView('small-parcel')
+    // 关闭所有面板
+    setShowExceptionView(false)
+    setShowCostView(false)
+    setShowPOView(false)
+    setShowExceptionSummaryView(false)
+    setShowSalesOrderView(false)
+    setShowInboundView(false)
+    setShowOutboundView(false)
+    setShowAppointmentView(false)
+    setShowSalesOrdersView(false)
+    setShowSmallParcelView(false)
+  }
+
+  // 处理Small Parcel面板显示 - 在地图上显示Small Parcel汇总面板
+  const handleSmallParcelPanelClick = () => {
+    // 如果当前不在Map视图，先切换到Map视图
+    if (currentView !== 'map') {
+      setCurrentView('map')
+    }
+    // 显示Small Parcel面板，关闭其他弹窗
+    setShowSmallParcelView(true)
+    setShowSalesOrderView(false)
+    setShowCostView(false)
+    setShowPOView(false)
+    setShowExceptionView(false)
+    setShowExceptionSummaryView(false)
+    setShowInboundView(false)
+    setShowOutboundView(false)
+    setShowAppointmentView(false)
+    setShowSalesOrdersView(false)
+  }
+
   // 处理Inbound点击 - 在当前地图上显示Inbound汇总面板
   // 处理Inbound点击 - 切换到Inbound视图
   const handleInboundClick = () => {
@@ -221,7 +260,7 @@ export function Dashboard() {
     <div className="h-full flex flex-col space-y-4">
 
       {/* Quick Stats Grid - Customs & Warehouse Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 flex-shrink-0">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 gap-4 flex-shrink-0">
         {/* Total Entry Value */}
         <Card className="hover:shadow-lg transition-shadow cursor-pointer">
           <CardContent className="p-4">
@@ -318,6 +357,9 @@ export function Dashboard() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Small Parcel Summary Card */}
+        <SmallParcelSummaryCard onClick={handleSmallParcelClick} />
       </div>
 
       {/* Global Shipment Map with Left Sidebar - Unified Card */}
@@ -558,6 +600,26 @@ export function Dashboard() {
                   <span>Last Mile</span>
                   <span className="ml-auto text-xs text-gray-500">5</span>
                 </button>
+                <button 
+                  onClick={handleSmallParcelClick}
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-purple-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
+                    currentView === 'small-parcel' ? 'bg-purple-50 text-purple-600' : ''
+                  }`}
+                >
+                  <Package className="w-3.5 h-3.5 mr-2 text-purple-600 flex-shrink-0" />
+                  <span>Small Parcel</span>
+                  <span className="ml-auto text-xs text-gray-500">100</span>
+                </button>
+                <button 
+                  onClick={handleSmallParcelPanelClick}
+                  className={`w-full flex items-center text-xs text-gray-700 hover:text-purple-600 hover:bg-gray-50 px-2 py-1.5 rounded transition-colors ${
+                    currentView === 'map' && showSmallParcelView ? 'bg-purple-50 text-purple-600' : ''
+                  }`}
+                >
+                  <MapPin className="w-3.5 h-3.5 mr-2 text-purple-600 flex-shrink-0" />
+                  <span>Small Parcel Map</span>
+                  <span className="ml-auto text-xs text-gray-500">📊</span>
+                </button>
               </div>
             </div>
 
@@ -683,6 +745,19 @@ export function Dashboard() {
                   </div>
                 )}
 
+                {/* Small Parcel Summary Panel - Right Top Corner */}
+                {showSmallParcelView && (
+                  <div className="absolute top-4 right-4 z-30">
+                    <SmallParcelPanelSummary 
+                      onClose={() => setShowSmallParcelView(false)}
+                      onOrderSelect={(orderId) => {
+                        // 可以在这里处理订单选择逻辑
+                        console.log('Selected Small Parcel Order:', orderId)
+                      }}
+                    />
+                  </div>
+                )}
+
                 {/* Appointment View - Overlay on Map */}
                 {showAppointmentView && (
                   <div className="absolute inset-0 z-30 bg-white">
@@ -747,6 +822,12 @@ export function Dashboard() {
             )}
             
             {currentView === 'last-mile' && <LastMileView />}
+            
+            {currentView === 'small-parcel' && (
+              <div className="absolute inset-0 z-30 bg-white">
+                <SmallParcel />
+              </div>
+            )}
             
             {currentView === 'inbound' && <InboundView />}
             

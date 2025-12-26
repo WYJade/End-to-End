@@ -268,7 +268,7 @@ export function LTLFTLListView({
                       <div className="text-right">
                         <p className="text-xs text-gray-600">Outbound Date</p>
                         <p className="text-sm font-medium text-gray-900">
-                          {new Date(shipment.outboundDate).toLocaleDateString()}
+                          {shipment.outboundDate ? new Date(shipment.outboundDate).toLocaleDateString() : 'N/A'}
                         </p>
                       </div>
                     </div>
@@ -297,10 +297,10 @@ export function LTLFTLListView({
                         <div className="flex-1 min-w-0">
                           <p className="text-xs text-gray-600">Destination</p>
                           <p className="text-sm font-medium text-gray-900 truncate">
-                            {shipment.destinationHub.name}
+                            {shipment.destinationHub?.name || 'N/A'}
                           </p>
                           <p className="text-xs text-gray-500">
-                            {shipment.destinationHub.city}, {shipment.destinationHub.state}
+                            {shipment.destinationHub?.city || 'N/A'}, {shipment.destinationHub?.state || 'N/A'}
                           </p>
                         </div>
                       </div>
@@ -318,7 +318,7 @@ export function LTLFTLListView({
                         {shipment.currentLocation.city}, {shipment.currentLocation.state}
                       </p>
                       <p className="text-xs text-gray-500">
-                        Updated: {new Date(shipment.currentLocation.timestamp).toLocaleString()}
+                        Updated: {shipment.currentLocation?.timestamp ? new Date(shipment.currentLocation.timestamp).toLocaleString() : 'N/A'}
                       </p>
                     </div>
                   )}
@@ -331,7 +331,7 @@ export function LTLFTLListView({
                     </div>
                     <div className="bg-white p-2 rounded border border-gray-200 text-center">
                       <p className="text-xs text-gray-600">Weight</p>
-                      <p className="text-sm font-bold text-gray-900">{shipment.weight.toLocaleString()}</p>
+                      <p className="text-sm font-bold text-gray-900">{shipment.weight?.toLocaleString() || '0'}</p>
                       <p className="text-xs text-gray-500">lbs</p>
                     </div>
                     <div className="bg-white p-2 rounded border border-gray-200 text-center">
@@ -353,7 +353,7 @@ export function LTLFTLListView({
                         <span className="text-xs text-gray-600">Estimated Arrival</span>
                       </div>
                       <span className="text-sm font-medium text-gray-900">
-                        {new Date(shipment.estimatedArrival).toLocaleString()}
+                        {shipment.estimatedArrival ? new Date(shipment.estimatedArrival).toLocaleString() : 'N/A'}
                       </span>
                     </div>
                     <div className="space-y-1">

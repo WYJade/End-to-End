@@ -5,6 +5,7 @@ import { ComposableMap, Geographies, Geography, Marker, ZoomableGroup, Line } fr
 import { Package, MapPin, Search, X, TrendingUp, Clock, User, Truck, Plane, AlertCircle, BarChart3 } from 'lucide-react'
 import { mockLastMileDeliveries } from '@/data/mockOutbound'
 import type { LastMileDelivery } from '@/types/outbound'
+import { safeDate } from '@/utils/safeAccess'
 
 const geoUrl = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'
 
@@ -36,7 +37,7 @@ export function LastMileView() {
       const query = searchQuery.toLowerCase()
       result = result.filter(delivery => 
         delivery.deliveryNumber.toLowerCase().includes(query) ||
-        delivery.trackingNumber.toLowerCase().includes(query) ||
+        delivery.trackingNumber?.toLowerCase().includes(query) ||
         delivery.carrier.toLowerCase().includes(query) ||
         delivery.destination.name.toLowerCase().includes(query) ||
         delivery.destination.city.toLowerCase().includes(query)
@@ -460,7 +461,7 @@ export function LastMileView() {
                             {selectedDelivery.currentLocation.city}, {selectedDelivery.currentLocation.state}
                           </p>
                           <p className="text-xs text-gray-500">
-                            {new Date(selectedDelivery.currentLocation.timestamp).toLocaleString()}
+                            {safeDate(selectedDelivery.currentLocation.timestamp)}
                           </p>
                         </div>
                       )}
@@ -502,7 +503,7 @@ export function LastMileView() {
                             <span className="text-gray-600">Estimated Delivery</span>
                           </div>
                           <span className="font-medium text-gray-900">
-                            {new Date(selectedDelivery.estimatedDelivery).toLocaleString()}
+                            {safeDate(selectedDelivery.estimatedDelivery)}
                           </span>
                         </div>
                         <div className="space-y-1">
@@ -794,7 +795,7 @@ export function LastMileView() {
                               {delivery.currentLocation.city}, {delivery.currentLocation.state}
                             </p>
                             <p className="text-xs text-gray-500">
-                              Updated: {new Date(delivery.currentLocation.timestamp).toLocaleString()}
+                              Updated: {safeDate(delivery.currentLocation.timestamp)}
                             </p>
                           </div>
                         )}
@@ -826,7 +827,7 @@ export function LastMileView() {
                               <span className="text-xs text-gray-600">Estimated Delivery</span>
                             </div>
                             <span className="text-sm font-medium text-gray-900">
-                              {new Date(delivery.estimatedDelivery).toLocaleString()}
+                              {safeDate(delivery.estimatedDelivery)}
                             </span>
                           </div>
                           <div className="space-y-1">

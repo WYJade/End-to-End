@@ -234,12 +234,12 @@ export function InventoryCostListView({
                       <div className="flex justify-between">
                         <span>ETA:</span>
                         <span className="font-medium text-gray-900">
-                          {new Date(transit.eta).toLocaleDateString()}
+                          {transit.eta ? new Date(transit.eta).toLocaleDateString() : 'N/A'}
                         </span>
                       </div>
                       <div className="flex justify-between">
                         <span>Days in Transit:</span>
-                        <span className="font-medium text-gray-900">{transit.daysInTransit}</span>
+                        <span className="font-medium text-gray-900">{transit.daysInTransit || 'N/A'}</span>
                       </div>
                     </div>
                   </div>

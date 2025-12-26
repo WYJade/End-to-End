@@ -61,11 +61,11 @@ export function LTLFTLReportView({ shipments, stats }: LTLFTLReportViewProps) {
 
   // 按日期分组（基于 outboundDate）
   const byDate = shipments.reduce((acc, shipment) => {
-    const date = new Date(shipment.outboundDate).toLocaleDateString('en-US', { 
+    const date = shipment.outboundDate ? new Date(shipment.outboundDate).toLocaleDateString('en-US', { 
       year: 'numeric', 
       month: 'short', 
       day: 'numeric' 
-    })
+    }) : 'Unknown Date'
     if (!acc[date]) {
       acc[date] = { count: 0, weight: 0, volume: 0 }
     }

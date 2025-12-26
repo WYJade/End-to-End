@@ -12,6 +12,8 @@ interface AppointmentsProps {
   onClose?: () => void // 关闭回调（仅在嵌入模式时使用）
 }
 
+type AppointmentViewMode = 'map' | 'calendar' | 'list' | 'report'
+
 export function Appointments({ embedded = false, onClose }: AppointmentsProps = { embedded: false }) {
   const [viewMode, setViewMode] = useState<AppointmentViewMode>('map') // 默认 map 模式
   const [calendarViewMode, setCalendarViewMode] = useState<CalendarViewMode>('month')

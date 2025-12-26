@@ -33,10 +33,10 @@ export function LTLFTLShipments() {
       const query = searchQuery.toLowerCase()
       result = result.filter(shipment => 
         shipment.shipmentNumber.toLowerCase().includes(query) ||
-        shipment.proNumber.toLowerCase().includes(query) ||
+        shipment.proNumber?.toLowerCase().includes(query) ||
         shipment.carrier.toLowerCase().includes(query) ||
         shipment.originWarehouse.name.toLowerCase().includes(query) ||
-        shipment.destinationHub.name.toLowerCase().includes(query)
+        shipment.destinationHub?.name.toLowerCase().includes(query)
       )
     }
 

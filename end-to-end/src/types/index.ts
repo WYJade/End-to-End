@@ -15,6 +15,7 @@ export interface PO {
   shipmentId?: string
   shipmentIds?: string[] // 支持多个Shipment
   totalValue: number
+  product?: string // Product name or description
   location?: {
     origin?: {
       coordinates: [number, number]  // [longitude, latitude]
@@ -139,6 +140,8 @@ export interface Shipment {
   shipmentNumber: string
   containerNo: string
   blNo: string
+  mbl?: string // Master Bill of Lading
+  hbl?: string // House Bill of Lading
   vessel: string
   voyage: string
   currentStatus: string
@@ -150,6 +153,24 @@ export interface Shipment {
   ports: Port[]
   costs: ShipmentCost[]
   totalCost: number
+  // Additional properties for LTL/FTL components
+  trackingNumber?: string
+  destinationHub?: {
+    name: string
+    city: string
+    state: string
+    coordinates?: [number, number]
+  }
+  currentLocation?: {
+    city: string
+    state?: string
+    country: string
+    coordinates: [number, number]
+    timestamp?: string
+  }
+  weight?: number
+  outboundDate?: string
+  estimatedArrival?: string
 }
 
 export interface TimelineEvent {
@@ -234,6 +255,8 @@ export interface InTransitInventory {
   shipmentNumber: string
   cargoValue: number // 货值
   estimatedArrival: string
+  eta?: string // Estimated Time of Arrival
+  daysInTransit?: number // Days in transit
   destinationWarehouse: string
   currentLocation: string
   coordinates: [number, number]

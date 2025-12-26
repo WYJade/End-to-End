@@ -510,7 +510,7 @@ export function DrayageView() {
                         }`}
                         title={`${company.name} (${stats.companyCounts[company.id] || 0})`}
                       >
-                        {company.name.split(' ')[0]} ({stats.companyCounts[company.id] || 0})
+                        {company.name?.split(' ')[0] || 'Unknown'} ({stats.companyCounts[company.id] || 0})
                       </button>
                     ))}
                   </div>

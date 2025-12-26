@@ -420,7 +420,7 @@ export function InboundView() {
                                 {selectedPlan.supplierName}
                               </p>
                               <p className="text-gray-500">
-                                {selectedPlan.supplierLocation.city}, {selectedPlan.supplierLocation.country}
+                                {selectedPlan.supplierLocation?.city || 'N/A'}, {selectedPlan.supplierLocation?.country || 'N/A'}
                               </p>
                             </div>
                           </div>

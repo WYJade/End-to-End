@@ -13,6 +13,7 @@ import type {
   KPIMetrics,
   DashboardStatsExtended,
   SalesOrder,
+  SalesOrderStatus,
   CRDException,
   CRDStats,
 } from '../types/scope1'
@@ -887,31 +888,31 @@ const generateAdditionalSalesOrders = (): SalesOrder[] => {
         expectedShipDate: expectedShipDate.toISOString().split('T')[0],
         fulfillmentMethod,
         warehouseLocation: warehouse.name,
-        warehouseCoordinates: warehouse.coords,
+        warehouseCoordinates: warehouse.coords as [number, number],
         eta: new Date(expectedShipDate.getTime() + (Math.random() * 5 + 2) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
         carrier: ['UPS Ground', 'FedEx Ground', 'USPS Priority', 'Amazon Logistics', 'DHL eCommerce', 'XPO Logistics'][Math.floor(Math.random() * 6)],
         customer: {
           name: customerName,
           address: `${Math.floor(Math.random() * 9999) + 1} ${['Main St', 'Oak Ave', 'Pine St', 'Elm St', 'Maple Dr', 'Cedar Ln'][Math.floor(Math.random() * 6)]}, ${destination.city}, ${destination.state} ${String(Math.floor(Math.random() * 90000) + 10000)}`,
-          coordinates: destination.coords
+          coordinates: destination.coords as [number, number]
         },
         originLocation: {
           city: warehouse.name.includes('Los Angeles') ? 'Los Angeles' : warehouse.name.includes('New York') ? 'New York' : warehouse.name.includes('Chicago') ? 'Chicago' : 'Dallas',
           state: warehouse.name.includes('Los Angeles') ? 'CA' : warehouse.name.includes('New York') ? 'NY' : warehouse.name.includes('Chicago') ? 'IL' : 'TX',
           country: 'USA',
-          coordinates: warehouse.coords
+          coordinates: warehouse.coords as [number, number]
         },
         destinationLocation: {
           city: destination.city,
           state: destination.state,
           country: destination.country,
-          coordinates: destination.coords
+          coordinates: destination.coords as [number, number]
         },
         outboundWarehouse: {
           id: `W-${String(Math.floor(Math.random() * 4) + 1).padStart(3, '0')}`,
           name: warehouse.name,
           location: `${warehouse.name.includes('Los Angeles') ? 'Los Angeles' : warehouse.name.includes('New York') ? 'New York' : warehouse.name.includes('Chicago') ? 'Chicago' : 'Dallas'}, ${warehouse.name.includes('Los Angeles') ? 'CA' : warehouse.name.includes('New York') ? 'NY' : warehouse.name.includes('Chicago') ? 'IL' : 'TX'}`,
-          coordinates: warehouse.coords
+          coordinates: warehouse.coords as [number, number]
         },
         outboundDate: expectedShipDate.toISOString().split('T')[0],
         outboundTime: `${String(Math.floor(Math.random() * 12) + 8).padStart(2, '0')}:${String(Math.floor(Math.random() * 60)).padStart(2, '0')}`
@@ -934,7 +935,7 @@ const generateAdditionalSalesOrders = (): SalesOrder[] => {
           city: currentCity.city,
           state: currentCity.state,
           country: currentCity.country,
-          coordinates: currentCity.coords
+          coordinates: currentCity.coords as [number, number]
         }
       }
       

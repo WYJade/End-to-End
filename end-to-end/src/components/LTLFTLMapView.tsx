@@ -400,10 +400,10 @@ export function LTLFTLMapView({
                       <div className="flex-1">
                         <p className="text-gray-600">Destination</p>
                         <p className="font-medium text-gray-900">
-                          {selectedShipment.destinationHub.name}
+                          {selectedShipment.destinationHub?.name || 'N/A'}
                         </p>
                         <p className="text-gray-500">
-                          {selectedShipment.destinationHub.city}, {selectedShipment.destinationHub.state}
+                          {selectedShipment.destinationHub?.city || 'N/A'}, {selectedShipment.destinationHub?.state || 'N/A'}
                         </p>
                       </div>
                     </div>
@@ -418,7 +418,7 @@ export function LTLFTLMapView({
                       {selectedShipment.currentLocation.city}, {selectedShipment.currentLocation.state}
                     </p>
                     <p className="text-xs text-gray-500">
-                      {new Date(selectedShipment.currentLocation.timestamp).toLocaleString()}
+                      {selectedShipment.currentLocation?.timestamp ? new Date(selectedShipment.currentLocation.timestamp).toLocaleString() : 'N/A'}
                     </p>
                   </div>
                 )}
@@ -431,7 +431,7 @@ export function LTLFTLMapView({
                   </div>
                   <div className="bg-white p-2 rounded border border-gray-200">
                     <p className="text-xs text-gray-600">Weight</p>
-                    <p className="text-lg font-bold text-gray-900">{selectedShipment.weight.toLocaleString()} lbs</p>
+                    <p className="text-lg font-bold text-gray-900">{selectedShipment.weight?.toLocaleString() || '0'} lbs</p>
                   </div>
                   <div className="bg-white p-2 rounded border border-gray-200">
                     <p className="text-xs text-gray-600">Volume</p>
@@ -451,7 +451,7 @@ export function LTLFTLMapView({
                       <span className="text-gray-600">ETA</span>
                     </div>
                     <span className="font-medium text-gray-900">
-                      {new Date(selectedShipment.estimatedArrival).toLocaleString()}
+                      {selectedShipment.estimatedArrival ? new Date(selectedShipment.estimatedArrival).toLocaleString() : 'N/A'}
                     </span>
                   </div>
                   <div className="space-y-1">

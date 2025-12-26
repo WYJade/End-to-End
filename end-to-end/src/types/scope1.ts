@@ -300,7 +300,7 @@ export interface WebhookLog {
 
 // ==================== Sales Order Models ====================
 
-export type SalesOrderStatus = 'Pending' | 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled'
+export type SalesOrderStatus = 'Pending' | 'Processing' | 'Shipped' | 'In Transit' | 'Out for Delivery' | 'Delivered' | 'Cancelled'
 
 export interface SalesOrder {
   id: string
