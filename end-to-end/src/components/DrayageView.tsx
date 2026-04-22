@@ -1,36 +1,160 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useRef, useEffect } from 'react'
 import { Card, CardContent, CardHeader } from '@/components/ui/Card'
 import { ViewSwitcher, type ViewMode } from '@/components/ViewSwitcher'
 import { ComposableMap, Geographies, Geography, Marker, Line, ZoomableGroup } from 'react-simple-maps'
-import { Truck, MapPin, Search, X, TrendingUp, Clock, Package, AlertCircle, DollarSign, Calendar, CheckCircle2, FileText, User, Building2, Navigation } from 'lucide-react'
+import { Truck, MapPin, Search, X, TrendingUp, Clock, Package, AlertCircle, DollarSign, Calendar, CheckCircle2, FileText, User, Building2, Navigation, ChevronDown } from 'lucide-react'
 import { mockDrayageTasks } from '@/data/mockDrayage'
 import { formatDate } from '@/lib/utils'
 import type { DrayageTask, DrayageTaskType, DrayageTaskStatus } from '@/types/drayage'
 
 const geoUrl = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'
 
+// Search type options: All, Load #, Container No, Shipment #
+type SearchType = 'all' | 'loadNo' | 'containerNo' | 'shipmentNo'
+
+// New Type options as specified
+type DrayageFilterType = 'all' | 'Import' | 'Export' | 'Road' | 'Bill Only'
+
+// New Load Status options as specified
+const LOAD_STATUS_OPTIONS = [
+  'Pending',
+  'Available',
+  'Departed',
+  'Dispatched',
+  'Enroute to Chassis Pick',
+  'Arrived at Chassis Pick',
+  'Enroute to Pick Container',
+  'Arrived at Pick Container',
+  'Enroute to Deliver Load',
+  'Arrived at Deliver Load',
+  'Enroute to Drop Container',
+  'Dropped - Empty',
+  'Dropped - Loaded',
+  'Enroute to Hook Container',
+  'Arrived Hook Container',
+  'Enroute to Return Empty',
+  'Arrived at Return Empty',
+  'Enroute to Return Chassis',
+  'Arrived to Return Chassis',
+  'Completed',
+  'Approved',
+  'Unapproved',
+  'Billing',
+  'Rebilling',
+  'Partial Paid',
+  'Full Paid',
+] as const
+
+type LoadStatus = typeof LOAD_STATUS_OPTIONS[number] | 'all'
+
+// Company options based on screenshot
+const COMPANY_OPTIONS = [
+  { id: 'acl', name: 'ACL' },
+  { id: 'anl', name: 'ANL' },
+  { id: 'apl', name: 'APL' },
+  { id: 'arkas', name: 'Arkas Container Transport S.A' },
+  { id: 'bal', name: 'BAL' },
+  { id: 'bermuda', name: 'BERMUDA' },
+  { id: 'cma-cgm', name: 'CMA-CGM' },
+  { id: 'cofc', name: 'COFC' },
+  { id: 'cosco', name: 'COSCO' },
+  { id: 'evergreen', name: 'Evergreen' },
+  { id: 'hapag', name: 'Hapag-Lloyd' },
+  { id: 'maersk', name: 'Maersk' },
+  { id: 'msc', name: 'MSC' },
+  { id: 'oocl', name: 'OOCL' },
+  { id: 'yang-ming', name: 'Yang Ming' },
+]
+
+// Search type labels and placeholders
+const searchTypeLabels: Record<SearchType, string> = {
+  all: 'All',
+  loadNo: 'Load #',
+  containerNo: 'Container No',
+  shipmentNo: 'Shipment #',
+}
+
+const searchPlaceholders: Record<SearchType, string> = {
+  all: 'Search by any type...',
+  loadNo: 'Search by Load #...',
+  containerNo: 'Search by Container No...',
+  shipmentNo: 'Search by Shipment #...',
+}
+
 export function DrayageView() {
   const [viewMode, setViewMode] = useState<ViewMode>('map')
-  const availableViews: ViewMode[] = ['map', 'list'] // Drayage 支持 map, list
+  const availableViews: ViewMode[] = ['map', 'list']
   
-  const [filterType, setFilterType] = useState<DrayageTaskType | 'all'>('all')
-  const [filterStatus, setFilterStatus] = useState<DrayageTaskStatus | 'all'>('all')
+  const [filterType, setFilterType] = useState<DrayageFilterType>('all')
+  const [filterStatus, setFilterStatus] = useState<LoadStatus>('all')
   const [filterCompany, setFilterCompany] = useState<string>('all')
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState<string>('')
+  const [searchType, setSearchType] = useState<SearchType>('all')
+  const [showSearchDropdown, setShowSearchDropdown] = useState(false)
+  const [showTypeDropdown, setShowTypeDropdown] = useState(false)
+  const [showStatusDropdown, setShowStatusDropdown] = useState(false)
+  const [showCompanyDropdown, setShowCompanyDropdown] = useState(false)
+  
+  const searchDropdownRef = useRef<HTMLDivElement>(null)
+  const typeDropdownRef = useRef<HTMLDivElement>(null)
+  const statusDropdownRef = useRef<HTMLDivElement>(null)
+  const companyDropdownRef = useRef<HTMLDivElement>(null)
+
+  // Close dropdowns on outside click
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (searchDropdownRef.current && !searchDropdownRef.current.contains(e.target as Node)) {
+        setShowSearchDropdown(false)
+      }
+      if (typeDropdownRef.current && !typeDropdownRef.current.contains(e.target as Node)) {
+        setShowTypeDropdown(false)
+      }
+      if (statusDropdownRef.current && !statusDropdownRef.current.contains(e.target as Node)) {
+        setShowStatusDropdown(false)
+      }
+      if (companyDropdownRef.current && !companyDropdownRef.current.contains(e.target as Node)) {
+        setShowCompanyDropdown(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  // Type filter options
+  const typeOptions: DrayageFilterType[] = ['all', 'Import', 'Export', 'Road', 'Bill Only']
 
   // 过滤后的任务列表
   const filteredTasks = useMemo(() => {
     let result = mockDrayageTasks
 
-    // 类型过滤
+    // 类型过滤 - map new types to existing task types for demo
     if (filterType !== 'all') {
-      result = result.filter(task => task.taskType === filterType)
+      // For demo purposes, map the new types to existing data
+      // In real implementation, this would filter by actual type field
+      result = result.filter(task => {
+        if (filterType === 'Import') return task.taskType === 'Pickup'
+        if (filterType === 'Export') return task.taskType === 'Return'
+        if (filterType === 'Road') return task.taskType === 'Transfer'
+        return true // Bill Only - show all for demo
+      })
     }
 
-    // 状态过滤
+    // 状态过滤 - map new statuses to existing for demo
     if (filterStatus !== 'all') {
-      result = result.filter(task => task.status === filterStatus)
+      result = result.filter(task => {
+        // Map new status options to existing statuses for demo
+        const statusMap: Record<string, string[]> = {
+          'Pending': ['Pending'],
+          'Available': ['Assigned'],
+          'Departed': ['In Transit'],
+          'Dispatched': ['Accepted'],
+          'Completed': ['Completed'],
+          'Approved': ['Delivered'],
+        }
+        const mappedStatuses = statusMap[filterStatus] || [filterStatus]
+        return mappedStatuses.includes(task.status)
+      })
     }
 
     // 拖车公司过滤
@@ -38,30 +162,53 @@ export function DrayageView() {
       result = result.filter(task => task.drayageCompanyId === filterCompany)
     }
 
-    // 搜索过滤
+    // 搜索过滤 (based on search type)
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase()
-      result = result.filter(task => 
-        task.taskNumber.toLowerCase().includes(query) ||
-        task.containerNumber.toLowerCase().includes(query) ||
-        task.shipmentNumber?.toLowerCase().includes(query) ||
-        task.poNumber?.toLowerCase().includes(query) ||
-        task.driverName?.toLowerCase().includes(query) ||
-        task.truckNumber?.toLowerCase().includes(query) ||
-        task.originPortName.toLowerCase().includes(query) ||
-        task.destinationWarehouseName?.toLowerCase().includes(query)
-      )
+      switch (searchType) {
+        case 'loadNo':
+          result = result.filter(task => task.taskNumber.toLowerCase().includes(query))
+          break
+        case 'containerNo':
+          result = result.filter(task => task.containerNumber.toLowerCase().includes(query))
+          break
+        case 'shipmentNo':
+          result = result.filter(task => task.shipmentNumber?.toLowerCase().includes(query))
+          break
+        case 'all':
+        default:
+          result = result.filter(task => 
+            task.taskNumber.toLowerCase().includes(query) ||
+            task.containerNumber.toLowerCase().includes(query) ||
+            task.shipmentNumber?.toLowerCase().includes(query) ||
+            task.poNumber?.toLowerCase().includes(query) ||
+            task.driverName?.toLowerCase().includes(query) ||
+            task.truckNumber?.toLowerCase().includes(query) ||
+            task.originPortName.toLowerCase().includes(query) ||
+            task.destinationWarehouseName?.toLowerCase().includes(query)
+          )
+      }
     }
 
     return result
-  }, [filterType, filterStatus, filterCompany, searchQuery])
+  }, [filterType, filterStatus, filterCompany, searchQuery, searchType])
 
-  // 统计数据
+  // 统计数据 - By Type shows Import, Export, Road, Bill Only
   const stats = useMemo(() => {
-    const typeCounts = mockDrayageTasks.reduce((acc, task) => {
-      acc[task.taskType] = (acc[task.taskType] || 0) + 1
-      return acc
-    }, {} as Record<DrayageTaskType, number>)
+    // Map existing task types to new display types
+    const newTypeCounts: Record<string, number> = {
+      'Import': 0,
+      'Export': 0,
+      'Road': 0,
+      'Bill Only': 0,
+    }
+    
+    mockDrayageTasks.forEach(task => {
+      if (task.taskType === 'Pickup') newTypeCounts['Import']++
+      else if (task.taskType === 'Return') newTypeCounts['Export']++
+      else if (task.taskType === 'Transfer') newTypeCounts['Road']++
+      else newTypeCounts['Bill Only']++
+    })
 
     const statusCounts = mockDrayageTasks.reduce((acc, task) => {
       acc[task.status] = (acc[task.status] || 0) + 1
@@ -83,7 +230,7 @@ export function DrayageView() {
 
     return {
       total: mockDrayageTasks.length,
-      typeCounts,
+      typeCounts: newTypeCounts,
       statusCounts,
       companyCounts,
       totalCost,
@@ -150,32 +297,150 @@ export function DrayageView() {
         {/* Map View */}
         {viewMode === 'map' && (
           <div className="relative h-full w-full">
-            {/* Search Bar - Top Center */}
-            <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-10 w-96">
-              <div className="bg-white/95 backdrop-blur-sm rounded-lg shadow-lg p-3">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <input
-                    type="text"
-                    placeholder="Search by Task Number, Container, Shipment, Driver..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-10 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  />
-                  {searchQuery && (
+            {/* Search Bar - Top Center (not covering side panels) */}
+            <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-20" style={{ maxWidth: 'calc(100% - 340px)', marginLeft: '-80px' }}>
+              <div className="bg-white rounded-lg shadow-lg border border-gray-200 p-3 flex items-center gap-3">
+                {/* Search Type Dropdown + Input (like the reference image) */}
+                <div className="flex items-stretch bg-gray-50 rounded-lg border border-gray-200 flex-1 min-w-[320px]">
+                  <div className="relative" ref={searchDropdownRef}>
                     <button
-                      onClick={() => setSearchQuery('')}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                      onClick={() => setShowSearchDropdown(!showSearchDropdown)}
+                      className="h-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 border-r border-gray-200 hover:bg-gray-100 transition-colors min-w-[120px] justify-between"
                     >
-                      <X className="w-4 h-4" />
+                      <span className="font-medium">{searchTypeLabels[searchType]}</span>
+                      <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${showSearchDropdown ? 'rotate-180' : ''}`} />
                     </button>
+                    {showSearchDropdown && (
+                      <div className="absolute top-full left-0 mt-1 w-44 bg-white rounded-lg shadow-xl border border-gray-200 py-1 z-50">
+                        {(Object.keys(searchTypeLabels) as SearchType[]).map((type) => (
+                          <button
+                            key={type}
+                            onClick={() => {
+                              setSearchType(type)
+                              setShowSearchDropdown(false)
+                            }}
+                            className={`w-full text-left px-4 py-2.5 text-sm transition-colors flex items-center justify-between ${
+                              searchType === type
+                                ? 'text-purple-600 bg-purple-50 font-medium'
+                                : 'text-gray-700 hover:bg-gray-50'
+                            }`}
+                          >
+                            <span>{searchTypeLabels[type]}</span>
+                            {searchType === type && (
+                              <svg className="w-4 h-4 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                              </svg>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="relative flex items-center flex-1">
+                    <Search className="absolute left-3 w-4 h-4 text-gray-400" />
+                    <input
+                      type="text"
+                      placeholder={searchPlaceholders[searchType]}
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="w-full pl-10 pr-10 py-2 text-sm focus:outline-none bg-transparent"
+                    />
+                    {searchQuery && (
+                      <button
+                        onClick={() => setSearchQuery('')}
+                        className="absolute right-3 text-gray-400 hover:text-gray-600 transition-colors"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Type Filter Dropdown */}
+                <div className="relative" ref={typeDropdownRef}>
+                  <button
+                    onClick={() => setShowTypeDropdown(!showTypeDropdown)}
+                    className="flex items-center gap-2 px-4 py-2 text-sm border border-gray-300 rounded-lg bg-white hover:bg-gray-50 transition-colors min-w-[90px]"
+                  >
+                    <span className="text-gray-700">{filterType === 'all' ? 'Type' : filterType}</span>
+                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${showTypeDropdown ? 'rotate-180' : ''}`} />
+                  </button>
+                  {showTypeDropdown && (
+                    <div className="absolute top-full left-0 mt-1 w-36 bg-white rounded-lg shadow-xl border border-gray-200 py-1 z-50">
+                      {typeOptions.map((type) => (
+                        <button
+                          key={type}
+                          onClick={() => { setFilterType(type); setShowTypeDropdown(false) }}
+                          className={`w-full text-left px-4 py-2 text-sm ${filterType === type ? 'text-purple-600 bg-purple-50 font-medium' : 'text-gray-700 hover:bg-gray-50'}`}
+                        >
+                          {type === 'all' ? 'All Types' : type}
+                        </button>
+                      ))}
+                    </div>
                   )}
                 </div>
-                {searchQuery && (
-                  <div className="mt-2 text-xs text-gray-600">
-                    Found {filteredTasks.length} task{filteredTasks.length !== 1 ? 's' : ''}
-                  </div>
-                )}
+
+                {/* Status Filter Dropdown */}
+                <div className="relative" ref={statusDropdownRef}>
+                  <button
+                    onClick={() => setShowStatusDropdown(!showStatusDropdown)}
+                    className="flex items-center gap-2 px-4 py-2 text-sm border border-gray-300 rounded-lg bg-white hover:bg-gray-50 transition-colors min-w-[90px]"
+                  >
+                    <span className="text-gray-700 truncate max-w-[80px]">{filterStatus === 'all' ? 'Status' : filterStatus}</span>
+                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${showStatusDropdown ? 'rotate-180' : ''}`} />
+                  </button>
+                  {showStatusDropdown && (
+                    <div className="absolute top-full left-0 mt-1 w-56 bg-white rounded-lg shadow-xl border border-gray-200 py-1 z-50 max-h-80 overflow-y-auto">
+                      <button
+                        onClick={() => { setFilterStatus('all'); setShowStatusDropdown(false) }}
+                        className={`w-full text-left px-4 py-2 text-sm ${filterStatus === 'all' ? 'text-purple-600 bg-purple-50 font-medium' : 'text-gray-700 hover:bg-gray-50'}`}
+                      >
+                        All Status
+                      </button>
+                      {LOAD_STATUS_OPTIONS.map((status) => (
+                        <button
+                          key={status}
+                          onClick={() => { setFilterStatus(status); setShowStatusDropdown(false) }}
+                          className={`w-full text-left px-4 py-2 text-sm ${filterStatus === status ? 'text-purple-600 bg-purple-50 font-medium' : 'text-gray-700 hover:bg-gray-50'}`}
+                        >
+                          {status}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Carrier Filter Dropdown */}
+                <div className="relative" ref={companyDropdownRef}>
+                  <button
+                    onClick={() => setShowCompanyDropdown(!showCompanyDropdown)}
+                    className="flex items-center gap-2 px-4 py-2 text-sm border border-gray-300 rounded-lg bg-white hover:bg-gray-50 transition-colors min-w-[90px]"
+                  >
+                    <span className="text-gray-700 truncate max-w-[80px]">
+                      {filterCompany === 'all' ? 'Carrier' : COMPANY_OPTIONS.find(c => c.id === filterCompany)?.name?.split(' ')[0] || 'Carrier'}
+                    </span>
+                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${showCompanyDropdown ? 'rotate-180' : ''}`} />
+                  </button>
+                  {showCompanyDropdown && (
+                    <div className="absolute top-full right-0 mt-1 w-64 bg-white rounded-lg shadow-xl border border-gray-200 py-1 z-50 max-h-80 overflow-y-auto">
+                      <button
+                        onClick={() => { setFilterCompany('all'); setShowCompanyDropdown(false) }}
+                        className={`w-full text-left px-4 py-2 text-sm ${filterCompany === 'all' ? 'text-purple-600 bg-purple-50 font-medium' : 'text-gray-700 hover:bg-gray-50'}`}
+                      >
+                        All Carriers
+                      </button>
+                      {COMPANY_OPTIONS.map((company) => (
+                        <button
+                          key={company.id}
+                          onClick={() => { setFilterCompany(company.id); setShowCompanyDropdown(false) }}
+                          className={`w-full text-left px-4 py-2 text-sm ${filterCompany === company.id ? 'text-purple-600 bg-purple-50 font-medium' : 'text-gray-700 hover:bg-gray-50'}`}
+                        >
+                          {company.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -365,11 +630,11 @@ export function DrayageView() {
               </ZoomableGroup>
             </ComposableMap>
 
-            {/* Statistics Overlay - Top Right */}
-            <div className="absolute top-4 right-4 z-10 bg-white/95 backdrop-blur-sm rounded-lg shadow-lg p-4 w-80">
+            {/* Statistics Overlay - Top Right (below search bar) */}
+            <div className="absolute top-20 right-4 z-10 bg-white/95 backdrop-blur-sm rounded-xl shadow-lg p-4 w-56 border border-gray-100">
               <h3 className="text-sm font-semibold text-gray-900 mb-3">Drayage Summary</h3>
               
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Truck className="w-4 h-4 text-blue-600" />
@@ -382,7 +647,7 @@ export function DrayageView() {
 
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 text-green-600" />
+                    <DollarSign className="w-4 h-4 text-green-600" />
                     <span className="text-xs text-gray-600">Total Cost</span>
                   </div>
                   <span className="text-sm font-bold text-green-600">
@@ -410,112 +675,19 @@ export function DrayageView() {
                   </span>
                 </div>
 
-                {/* Type Distribution */}
+                {/* Type Distribution - Import, Export, Road, Bill Only */}
                 <div className="pt-2 border-t border-gray-200">
                   <p className="text-xs font-semibold text-gray-700 mb-2">By Type</p>
                   <div className="space-y-1.5">
-                    {Object.entries(stats.typeCounts).map(([type, count]) => (
+                    {['Import', 'Export', 'Road', 'Bill Only'].map((type) => (
                       <div key={type} className="flex items-center justify-between text-xs">
-                        <span className="text-gray-600 truncate">{type}</span>
-                        <span className="font-medium text-gray-900">{count}</span>
+                        <span className="text-gray-600">{type}</span>
+                        <span className="font-medium text-gray-900">{stats.typeCounts[type] || 0}</span>
                       </div>
                     ))}
                   </div>
                 </div>
               </div>
-
-              {/* Type Filter */}
-              <div className="mt-4 pt-3 border-t border-gray-200">
-                <p className="text-xs font-semibold text-gray-700 mb-2">Filter by Type</p>
-                <div className="flex flex-wrap gap-1.5">
-                  <button
-                    onClick={() => setFilterType('all')}
-                    className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors ${
-                      filterType === 'all'
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                    }`}
-                  >
-                    All ({stats.total})
-                  </button>
-                  {Object.entries(stats.typeCounts).map(([type, count]) => (
-                    <button
-                      key={type}
-                      onClick={() => setFilterType(type as DrayageTaskType)}
-                      className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors ${
-                        filterType === type
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                      }`}
-                    >
-                      {type} ({count})
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Status Filter */}
-              <div className="mt-4 pt-3 border-t border-gray-200">
-                <p className="text-xs font-semibold text-gray-700 mb-2">Filter by Status</p>
-                <div className="flex flex-wrap gap-1.5">
-                  <button
-                    onClick={() => setFilterStatus('all')}
-                    className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors ${
-                      filterStatus === 'all'
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                    }`}
-                  >
-                    All
-                  </button>
-                  {Object.entries(stats.statusCounts).map(([status, count]) => (
-                    <button
-                      key={status}
-                      onClick={() => setFilterStatus(status as DrayageTaskStatus)}
-                      className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors ${
-                        filterStatus === status
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                      }`}
-                    >
-                      {status} ({count})
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Company Filter */}
-              {companies.length > 0 && (
-                <div className="mt-4 pt-3 border-t border-gray-200">
-                  <p className="text-xs font-semibold text-gray-700 mb-2">Filter by Company</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    <button
-                      onClick={() => setFilterCompany('all')}
-                      className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors ${
-                        filterCompany === 'all'
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                      }`}
-                    >
-                      All
-                    </button>
-                    {companies.map((company) => (
-                      <button
-                        key={company.id}
-                        onClick={() => setFilterCompany(company.id)}
-                        className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors truncate max-w-[100px] ${
-                          filterCompany === company.id
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                        }`}
-                        title={`${company.name} (${stats.companyCounts[company.id] || 0})`}
-                      >
-                        {company.name?.split(' ')[0] || 'Unknown'} ({stats.companyCounts[company.id] || 0})
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
 
             {/* Legend - Bottom Right */}
@@ -551,9 +723,9 @@ export function DrayageView() {
               </div>
             </div>
 
-            {/* Selected Task Detail Panel - Left Side */}
+            {/* Selected Task Detail Panel - Left Side (below search bar) */}
             {selectedTask && (
-              <div className="absolute top-4 left-4 z-10 w-96">
+              <div className="absolute top-20 left-4 z-10 w-96">
                 <Card className="bg-white/95 backdrop-blur-sm shadow-lg">
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between mb-3">
@@ -915,27 +1087,17 @@ export function DrayageView() {
 
               {/* Filter Buttons */}
               <div className="flex items-center gap-2 overflow-x-auto pb-2">
-                <button
-                  onClick={() => setFilterType('all')}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-                    filterType === 'all'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                  }`}
-                >
-                  All Types ({stats.total})
-                </button>
-                {Object.entries(stats.typeCounts).map(([type, count]) => (
+                {typeOptions.map((type) => (
                   <button
                     key={type}
-                    onClick={() => setFilterType(type as DrayageTaskType)}
+                    onClick={() => setFilterType(type)}
                     className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                       filterType === type
-                        ? 'bg-blue-600 text-white'
+                        ? 'bg-purple-600 text-white'
                         : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                     }`}
                   >
-                    {type} ({count})
+                    {type === 'all' ? 'All Types' : type}
                   </button>
                 ))}
                 <div className="border-l border-gray-300 h-6 mx-2"></div>
@@ -943,23 +1105,23 @@ export function DrayageView() {
                   onClick={() => setFilterStatus('all')}
                   className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                     filterStatus === 'all'
-                      ? 'bg-blue-600 text-white'
+                      ? 'bg-purple-600 text-white'
                       : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                   }`}
                 >
-                  All Status ({stats.total})
+                  All Status
                 </button>
-                {Object.entries(stats.statusCounts).map(([status, count]) => (
+                {LOAD_STATUS_OPTIONS.slice(0, 8).map((status) => (
                   <button
                     key={status}
-                    onClick={() => setFilterStatus(status as DrayageTaskStatus)}
+                    onClick={() => setFilterStatus(status)}
                     className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                       filterStatus === status
-                        ? 'bg-blue-600 text-white'
+                        ? 'bg-purple-600 text-white'
                         : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                     }`}
                   >
-                    {status} ({count})
+                    {status}
                   </button>
                 ))}
               </div>

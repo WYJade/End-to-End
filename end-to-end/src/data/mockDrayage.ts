@@ -344,7 +344,7 @@ export const mockDrayageTasks: DrayageTask[] = [
     shipmentNumber: 'SHIP-2024-003',
     containerId: 'cont-003',
     containerNumber: 'MSKU4567890',
-    containerType: '20GP',
+    containerType: '20 Standard',
     poId: 'po-003',
     poNumber: 'PO-2024-003',
     originPortId: 'SEA',

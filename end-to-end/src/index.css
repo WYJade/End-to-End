@@ -179,6 +179,15 @@
 }
 
 @layer utilities {
+  /* Hide scrollbar for horizontal card lists */
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
   .text-primary { color: hsl(var(--text-primary)); }
   .text-regular { color: hsl(var(--text-regular)); }
   .text-secondary { color: hsl(var(--text-secondary)); }

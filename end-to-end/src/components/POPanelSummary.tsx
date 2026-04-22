@@ -174,26 +174,31 @@ export function POPanelSummary({ onClose, onPOSelect }: POPanelSummaryProps) {
           </div>
         </div>
 
-        {/* Search Bar */}
+        {/* Enhanced Search Bar */}
         <div className="mb-3">
-          <div className="relative">
-            <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <div className="flex items-stretch border border-gray-200 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent">
+            <div className="flex items-center px-2.5 bg-gray-50 border-r border-gray-200">
+              <Search className="w-3.5 h-3.5 text-gray-400" />
+            </div>
             <input
               type="text"
-              placeholder="Search PO Number or Supplier..."
+              placeholder="PO Number, Supplier..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="flex-1 px-2.5 py-2 text-xs focus:outline-none bg-transparent min-w-0"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                className="flex items-center px-2 text-gray-400 hover:text-gray-600 transition-colors"
               >
-                <X className="w-4 h-4" />
+                <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
+          {searchQuery && (
+            <p className="mt-1 text-[10px] text-gray-500">{filteredAndSortedPOs.length} result{filteredAndSortedPOs.length !== 1 ? 's' : ''} found</p>
+          )}
         </div>
 
         {/* Summary Stats */}
@@ -277,72 +282,54 @@ export function POPanelSummary({ onClose, onPOSelect }: POPanelSummaryProps) {
           </div>
         </div>
 
-        {/* Filter & Sort Controls */}
+        {/* Active Filter Tags */}
         {(statusFilter !== 'all' || searchQuery) && (
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center space-x-2 flex-wrap gap-1">
-              {statusFilter !== 'all' && (
-                <span className="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded flex items-center space-x-1">
-                  <span>Filter: {statusFilter}</span>
-                  <button onClick={() => setStatusFilter('all')} className="hover:text-blue-900">
-                    <X className="w-3 h-3" />
-                  </button>
-                </span>
-              )}
-              {searchQuery && (
-                <span className="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded flex items-center space-x-1">
-                  <span>Search: {searchQuery}</span>
-                  <button onClick={() => setSearchQuery('')} className="hover:text-blue-900">
-                    <X className="w-3 h-3" />
-                  </button>
-                </span>
-              )}
-            </div>
-            {(statusFilter !== 'all' || searchQuery) && (
-              <button
-                onClick={clearFilters}
-                className="text-xs text-blue-600 hover:text-blue-800 font-medium"
-              >
-                Clear All
-              </button>
+          <div className="mb-3 flex items-center gap-1.5 flex-wrap">
+            {statusFilter !== 'all' && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] bg-blue-50 text-blue-700 rounded-full border border-blue-200">
+                {statusFilter}
+                <button onClick={() => setStatusFilter('all')} className="hover:text-blue-900">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
             )}
+            {searchQuery && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] bg-blue-50 text-blue-700 rounded-full border border-blue-200">
+                "{searchQuery}"
+                <button onClick={() => setSearchQuery('')} className="hover:text-blue-900">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            )}
+            <button
+              onClick={clearFilters}
+              className="text-[11px] text-gray-500 hover:text-blue-600 transition-colors"
+            >
+              Clear all
+            </button>
           </div>
         )}
 
         {/* Sort Controls */}
         <div className="mb-3 flex items-center justify-between text-xs">
-          <span className="text-gray-600">Sort by:</span>
-          <div className="flex items-center space-x-1">
-            <button
-              onClick={() => handleSortChange('date')}
-              className={`px-2 py-1 rounded ${
-                sortBy === 'date' 
-                  ? 'bg-blue-100 text-blue-700 font-medium' 
-                  : 'text-gray-600 hover:bg-gray-100'
-              }`}
-            >
-              Date {sortBy === 'date' && (sortOrder === 'asc' ? '↑' : '↓')}
-            </button>
-            <button
-              onClick={() => handleSortChange('value')}
-              className={`px-2 py-1 rounded ${
-                sortBy === 'value' 
-                  ? 'bg-blue-100 text-blue-700 font-medium' 
-                  : 'text-gray-600 hover:bg-gray-100'
-              }`}
-            >
-              Value {sortBy === 'value' && (sortOrder === 'asc' ? '↑' : '↓')}
-            </button>
-            <button
-              onClick={() => handleSortChange('quantity')}
-              className={`px-2 py-1 rounded ${
-                sortBy === 'quantity' 
-                  ? 'bg-blue-100 text-blue-700 font-medium' 
-                  : 'text-gray-600 hover:bg-gray-100'
-              }`}
-            >
-              Qty {sortBy === 'quantity' && (sortOrder === 'asc' ? '↑' : '↓')}
-            </button>
+          <span className="text-gray-500">Sort:</span>
+          <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
+            {(['date', 'value', 'quantity'] as SortBy[]).map((s) => (
+              <button
+                key={s}
+                onClick={() => handleSortChange(s)}
+                className={`px-2.5 py-1 rounded-md transition-all text-xs ${
+                  sortBy === s 
+                    ? 'bg-white text-blue-700 font-medium shadow-sm' 
+                    : 'text-gray-500 hover:text-gray-700'
+                }`}
+              >
+                {s === 'quantity' ? 'Qty' : s.charAt(0).toUpperCase() + s.slice(1)}
+                {sortBy === s && (
+                  <span className="ml-0.5">{sortOrder === 'asc' ? '↑' : '↓'}</span>
+                )}
+              </button>
+            ))}
           </div>
         </div>
 
